@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Temple Rush Today</title>
+  <meta
+    name="description"
+    content="Daily pilgrim rush overview and tomorrow's crowd estimates for six major Indian temples."
+  />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">&#9788;</span>
+        <div>
+          <h1>Temple Rush Today</h1>
+          <p class="subtitle">Official darshan counts &amp; tomorrow's pilgrim rush estimates across India</p>
+        </div>
+      </div>
+      <div class="updated-meta" id="updatedMeta" aria-live="polite">Loading...</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="summary-banner" id="summaryBanner" aria-live="polite">
+      <p id="summaryText">Loading tomorrow's busiest temple summary...</p>
+    </section>
+
+    <div id="sampleNotice" class="sample-notice" style="display: none;">
+      Showing sample data for preview. Use the Admin page to fetch live updates with Gemini AI.
+    </div>
+
+    <section class="cards-grid" id="cardsGrid" aria-label="Temple crowd cards">
+      <p class="loading-text">Loading temple reports...</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        Official figures are sourced from shrine boards and official bulletins.
+        All tomorrow forecasts are labeled <strong>estimate, not official</strong>.
+      </p>
+    </div>
+  </footer>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
