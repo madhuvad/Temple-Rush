@@ -960,23 +960,47 @@ function renderAdminHtml(draft, latest, token) {
 // Express application & routes
 // ---------------------------------------------------------------------------
 
+async function readJsonWithFallback(primaryPath, fallbackPath) {
+  const primary = await readJsonFile(primaryPath);
+  if (primary !== null) return primary;
+  return readJsonFile(fallbackPath);
+}
+
+async function resolvePublicAsset(filename) {
+  const primary = path.join(PUBLIC_DIR, filename);
+  try {
+    await fs.access(primary);
+    return primary;
+  } catch {
+    return path.join(__dirname, filename);
+  }
+}
+
 const app = express();
 app.disable("x-powered-by");
 app.use(express.json());
 
-// Static public assets
+// Static public assets (supports both public/ folder and flat root uploads safely)
 app.use(express.static(PUBLIC_DIR));
+for (const asset of ["index.html", "styles.css", "app.js"]) {
+  app.get(`/${asset}`, async (_req, res) => {
+    res.sendFile(await resolvePublicAsset(asset));
+  });
+}
 
-// Health check for Azure App Service
+// Health check for Azure App Service / Render
 app.get("/health", (_req, res) => {
   res.json({ ok: true });
 });
 
-// Public API: reads ONLY data/latest.json
+// Public API: reads ONLY data/latest.json (or root latest.json fallback)
 app.get("/api/latest", async (_req, res) => {
   res.setHeader("Cache-Control", "no-store");
   try {
-    const latest = await readJsonFile(LATEST_PATH);
+    const latest = await readJsonWithFallback(
+      LATEST_PATH,
+      path.join(__dirname, "latest.json")
+    );
     if (!latest) {
       return res.status(404).json({
         error: "No published temple data available yet.",
@@ -1023,8 +1047,8 @@ app.get("/admin", async (req, res) => {
 
   try {
     const [draft, latest] = await Promise.all([
-      readJsonFile(DRAFT_PATH),
-      readJsonFile(LATEST_PATH),
+      readJsonWithFallback(DRAFT_PATH, path.join(__dirname, "draft.json")),
+      readJsonWithFallback(LATEST_PATH, path.join(__dirname, "latest.json")),
     ]);
     return res.send(renderAdminHtml(draft, latest, token));
   } catch (err) {
@@ -1043,7 +1067,10 @@ app.post("/api/approve", async (req, res) => {
   }
 
   try {
-    const draft = await readJsonFile(DRAFT_PATH);
+    const draft = await readJsonWithFallback(
+      DRAFT_PATH,
+      path.join(__dirname, "draft.json")
+    );
     if (!draft || !Array.isArray(draft.temples)) {
       return res.status(404).json({ error: "No valid draft.json found to approve." });
     }
@@ -1060,8 +1087,8 @@ app.post("/api/approve", async (req, res) => {
 });
 
 // Fallback for GET /
-app.get("/", (_req, res) => {
-  res.sendFile(path.join(PUBLIC_DIR, "index.html"));
+app.get("/", async (_req, res) => {
+  res.sendFile(await resolvePublicAsset("index.html"));
 });
 
 app.listen(PORT, () => {
