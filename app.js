@@ -139,12 +139,33 @@ function renderTempleCard(temple) {
   }
   predBlock.appendChild(createElement("p", "prediction-range", rangeText));
 
-  if (temple?.tomorrow_prediction?.travel_hotel_signal) {
+  const rawSig = temple?.tomorrow_prediction?.travel_hotel_signal;
+  if (
+    rawSig &&
+    typeof rawSig === "object" &&
+    rawSig.text &&
+    rawSig.source_date &&
+    typeof rawSig.source_url === "string" &&
+    /^https?:\/\//i.test(rawSig.source_url)
+  ) {
     const sigEl = createElement("p", "signal-text");
     sigEl.appendChild(createElement("strong", "", "Travel & Hotel Signal: "));
-    sigEl.appendChild(
-      document.createTextNode(temple.tomorrow_prediction.travel_hotel_signal)
+    sigEl.appendChild(document.createTextNode(`${rawSig.text} `));
+    const sigMeta = createElement("span", "signal-source");
+    sigMeta.appendChild(document.createTextNode("("));
+    const sigLink = createElement(
+      "a",
+      "source-link",
+      rawSig.source_title || "Source"
     );
+    sigLink.href = rawSig.source_url;
+    sigLink.target = "_blank";
+    sigLink.rel = "noopener noreferrer";
+    sigMeta.appendChild(sigLink);
+    sigMeta.appendChild(
+      document.createTextNode(` · ${formatDateLabel(rawSig.source_date)})`)
+    );
+    sigEl.appendChild(sigMeta);
     predBlock.appendChild(sigEl);
   }
 
@@ -160,14 +181,15 @@ function renderTempleCard(temple) {
   tipEl.appendChild(createElement("strong", "", "Tip: "));
   tipEl.appendChild(
     document.createTextNode(
-      temple.tip || "Check official darshan slots before traveling."
+      temple.tip || "Check official darshan updates before traveling."
     )
   );
   card.appendChild(tipEl);
 
-  // Footer with Source link
+  // Footer with Source link, title, and date (hide rejected stale sources on public view)
   const footer = createElement("div", "card-footer");
   if (
+    !temple.source_stale &&
     typeof temple.source_url === "string" &&
     /^https?:\/\//i.test(temple.source_url)
   ) {
@@ -175,9 +197,17 @@ function renderTempleCard(temple) {
     link.href = temple.source_url;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
+    if (temple.source_title) {
+      link.title = temple.source_title;
+    }
     footer.appendChild(link);
+
+    const dateText = formatDateLabel(temple.source_date);
+    if (dateText) {
+      footer.appendChild(createElement("span", "muted", dateText));
+    }
   } else {
-    footer.appendChild(createElement("span", "muted", "Source unavailable"));
+    footer.appendChild(createElement("span", "muted", "Not published"));
   }
   card.appendChild(footer);
 

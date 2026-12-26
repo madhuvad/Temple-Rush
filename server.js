@@ -193,6 +193,29 @@ function daysBetweenDateStrings(fromDateStr, toDateStr) {
   return Math.round((toUtc - fromUtc) / 86400000);
 }
 
+function parseDateToIstString(rawDate) {
+  if (typeof rawDate !== "string") return null;
+  const trimmed = rawDate.trim();
+  if (!trimmed) return null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+  const parsed = new Date(trimmed);
+  if (Number.isNaN(parsed.getTime())) return null;
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(parsed);
+  const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+  return `${map.year}-${map.month}-${map.day}`;
+}
+
+function isWithinLast3Days(dateStr, todayStr) {
+  if (!dateStr) return false;
+  const age = daysBetweenDateStrings(dateStr, todayStr);
+  return age !== null && age >= 0 && age <= 3;
+}
+
 function trimToMaxWords(text, maxWords = 20) {
   const cleaned = String(text ?? "")
     .replace(/\s+/g, " ")
@@ -348,42 +371,111 @@ function extractGroundingUrl(response) {
   return null;
 }
 
-function normalizeTempleResult(temple, raw, todayStr, fallbackUrl) {
-  // Enforce the 3-day rule strictly on the server side as well.
-  let lastCount =
-    typeof raw?.last_count === "number" &&
-    Number.isFinite(raw.last_count) &&
-    raw.last_count > 0
-      ? Math.round(raw.last_count)
-      : null;
-
-  let lastDate =
-    typeof raw?.last_date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.last_date.trim())
-      ? raw.last_date.trim()
-      : null;
-
-  if (lastCount !== null) {
-    if (!lastDate) {
-      lastCount = null;
-    } else {
-      const ageDays = daysBetweenDateStrings(lastDate, todayStr);
-      if (ageDays === null || ageDays < 0 || ageDays > 3) {
-        lastCount = null;
-        lastDate = null;
-      }
-    }
-  } else {
-    lastDate = null;
+function normalizeTravelHotelSignal(rawSig, todayStr) {
+  if (!rawSig || typeof rawSig !== "object") return null;
+  const text =
+    typeof rawSig.text === "string" ? rawSig.text.trim().slice(0, 220) : "";
+  if (
+    !text ||
+    /^no\s+(major\s+)?(travel|hotel|surge|data|update)/i.test(text) ||
+    /^(none|n\/a|not\s+published|unavailable)\.?$/i.test(text)
+  ) {
+    return null;
   }
 
-  const todayStatus =
-    typeof raw?.today_status === "string" && raw.today_status.trim()
-      ? raw.today_status.trim().slice(0, 220)
-      : "No official live status update published today.";
+  const sourceTitle =
+    typeof rawSig.source_title === "string"
+      ? rawSig.source_title.trim().slice(0, 220)
+      : "";
+  const sourceUrl = sanitizeUrl(rawSig.source_url);
+  const sourceDate = parseDateToIstString(rawSig.source_date);
 
-  const sourceUrl = sanitizeUrl(raw?.source_url) || fallbackUrl || null;
+  if (!sourceTitle || !sourceUrl || !isWithinLast3Days(sourceDate, todayStr)) {
+    return null;
+  }
+
+  return {
+    text,
+    source_title: sourceTitle,
+    source_url: sourceUrl,
+    source_date: sourceDate,
+  };
+}
+
+function normalizeTempleResult(temple, raw, todayStr, liveItems = [], history = null) {
+  // 1. Resolve and strictly validate source_date, source_title, source_url
+  let sourceUrl = sanitizeUrl(raw?.source_url);
+  let sourceTitle =
+    typeof raw?.source_title === "string" && raw.source_title.trim()
+      ? raw.source_title.trim().slice(0, 220)
+      : null;
+  let sourceDate = parseDateToIstString(raw?.source_date);
+
+  // If the URL matches a live RSS item we fetched, backfill missing title/date
+  // from the actual RSS metadata (never overriding a stale date to look fresh).
+  if (sourceUrl && Array.isArray(liveItems) && liveItems.length > 0) {
+    const matched = liveItems.find((item) => item.link === sourceUrl);
+    if (matched) {
+      if (!sourceTitle) sourceTitle = matched.title;
+      if (!sourceDate) sourceDate = matched.published_date;
+    }
+  }
+
+  const sourceFresh = Boolean(sourceDate && isWithinLast3Days(sourceDate, todayStr));
+  const sourceStale = Boolean(sourceDate && !sourceFresh);
+
+  // 2. Enforce strict 3-day server rejection on count & status
+  let lastCount = null;
+  let lastDate = null;
+  let todayStatus = "Not published";
+  let tip = "Check official temple channels before planning your visit.";
+
+  if (sourceFresh) {
+    const candidateCount =
+      typeof raw?.last_count === "number" &&
+      Number.isFinite(raw.last_count) &&
+      raw.last_count > 0
+        ? Math.round(raw.last_count)
+        : null;
+    const candidateDate = parseDateToIstString(raw?.last_date);
+
+    if (candidateCount !== null && isWithinLast3Days(candidateDate, todayStr)) {
+      lastCount = candidateCount;
+      lastDate = candidateDate;
+    }
+
+    if (typeof raw?.today_status === "string" && raw.today_status.trim()) {
+      const cleaned = raw.today_status.trim().slice(0, 220);
+      todayStatus = /^no\s+official\s+live\s+status/i.test(cleaned)
+        ? "Not published"
+        : cleaned;
+    }
+
+    const candidateTip = trimToMaxWords(raw?.tip, 20);
+    if (candidateTip) {
+      tip = candidateTip;
+    }
+  } else {
+    // Reject stale/undated figures and status; keep source_date/source_title
+    // on the record so the Admin page can highlight stale sources in red.
+    if (!sourceStale) {
+      sourceUrl = null;
+      sourceTitle = null;
+      sourceDate = null;
+    }
+  }
+
+  // 3. Validate tomorrow prediction range (never invent numeric ranges without a real count anchor)
+  const hasHistoricalCount = Boolean(
+    history?.sameWeekdayLastWeek?.last_count ||
+      (Array.isArray(history?.recent) &&
+        history.recent.some((r) => typeof r?.last_count === "number" && r.last_count > 0))
+  );
+  const hasNumericAnchor = lastCount !== null || hasHistoricalCount;
 
   let low =
+    sourceFresh &&
+    hasNumericAnchor &&
     typeof raw?.tomorrow_prediction?.low === "number" &&
     Number.isFinite(raw.tomorrow_prediction.low) &&
     raw.tomorrow_prediction.low >= 0
@@ -391,6 +483,8 @@ function normalizeTempleResult(temple, raw, todayStr, fallbackUrl) {
       : null;
 
   let high =
+    sourceFresh &&
+    hasNumericAnchor &&
     typeof raw?.tomorrow_prediction?.high === "number" &&
     Number.isFinite(raw.tomorrow_prediction.high) &&
     raw.tomorrow_prediction.high >= 0
@@ -404,33 +498,42 @@ function normalizeTempleResult(temple, raw, todayStr, fallbackUrl) {
     high = null;
   }
 
-  const rawConfidence = String(raw?.tomorrow_prediction?.confidence ?? "").trim();
-  const confidence = ["High", "Medium", "Low"].includes(rawConfidence)
-    ? rawConfidence
-    : "Low";
+  // 4. Deterministic confidence rules (server-enforced):
+  // - Any temple with last_count === null MUST be "Low"
+  // - "High" = official daily count dated today (0) or yesterday (1)
+  // - "Medium" = official count/notice within 3 days (2-3 days old)
+  // - "Low" = everything else
+  let confidence = "Low";
+  if (lastCount !== null && lastDate && sourceFresh) {
+    const countAge = daysBetweenDateStrings(lastDate, todayStr);
+    if (countAge === 0 || countAge === 1) {
+      confidence = "High";
+    } else if (countAge === 2 || countAge === 3) {
+      confidence = "Medium";
+    }
+  }
 
   const rawRush = String(raw?.tomorrow_prediction?.rush_level ?? "").trim();
-  const rushLevel = ["Very High", "High", "Moderate", "Low", "Suspended"].includes(
-    rawRush
-  )
-    ? rawRush
-    : null;
-
-  const travelHotelSignal =
-    typeof raw?.tomorrow_prediction?.travel_hotel_signal === "string" &&
-    raw.tomorrow_prediction.travel_hotel_signal.trim()
-      ? raw.tomorrow_prediction.travel_hotel_signal.trim().slice(0, 220)
+  const rushLevel =
+    sourceFresh &&
+    ["Very High", "High", "Moderate", "Low", "Suspended"].includes(rawRush)
+      ? rawRush
       : null;
 
+  // 5. Only keep Travel & Hotel Signal if it has its own valid dated source within 3 days
+  const travelHotelSignal = normalizeTravelHotelSignal(
+    raw?.tomorrow_prediction?.travel_hotel_signal,
+    todayStr
+  );
+
   const basis =
+    sourceFresh &&
     typeof raw?.tomorrow_prediction?.basis === "string" &&
     raw.tomorrow_prediction.basis.trim()
       ? raw.tomorrow_prediction.basis.trim().slice(0, 220)
-      : "Limited recent official data available.";
-
-  const tip =
-    trimToMaxWords(raw?.tip, 20) ||
-    "Check official darshan slots online and start early to avoid peak queues.";
+      : sourceStale
+        ? `Source rejected on server because source_date (${sourceDate}) is older than 3 days.`
+        : "No official source published within the last 3 days.";
 
   return {
     id: temple.id,
@@ -440,6 +543,9 @@ function normalizeTempleResult(temple, raw, todayStr, fallbackUrl) {
     last_date: lastDate,
     today_status: todayStatus,
     source_url: sourceUrl,
+    source_title: sourceTitle,
+    source_date: sourceDate,
+    source_stale: sourceStale,
     tomorrow_prediction: {
       low,
       high,
@@ -466,7 +572,7 @@ function decodeXmlEntities(str) {
     .trim();
 }
 
-async function fetchRssItems(url, maxItems = 6) {
+async function fetchRssItems(url, todayStr, maxItems = 6) {
   try {
     const res = await fetch(url, {
       headers: { "User-Agent": "TempleRushDashboard/1.0" },
@@ -474,7 +580,7 @@ async function fetchRssItems(url, maxItems = 6) {
     });
     if (!res.ok) return [];
     const xml = await res.text();
-    const matches = [...xml.matchAll(/<item>[\s\S]*?<\/item>/gi)].slice(0, maxItems);
+    const matches = [...xml.matchAll(/<item>[\s\S]*?<\/item>/gi)].slice(0, maxItems * 2);
     const items = [];
     for (const m of matches) {
       const block = m[0];
@@ -484,11 +590,22 @@ async function fetchRssItems(url, maxItems = 6) {
       const rawDesc = (block.match(/<description>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/description>/i) || [])[1];
       const title = decodeXmlEntities(rawTitle).slice(0, 220);
       const link = sanitizeUrl(decodeXmlEntities(rawLink));
-      const pubDate = decodeXmlEntities(rawPub);
+      const pubDateRaw = decodeXmlEntities(rawPub);
+      const publishedDate = parseDateToIstString(pubDateRaw);
       const summary = decodeXmlEntities(rawDesc).slice(0, 280);
-      if (title && link) {
-        items.push({ title, pubDate, link, summary });
+
+      // Strictly discard any article without a valid publication date within the last 3 days (IST)
+      if (!title || !link || !isWithinLast3Days(publishedDate, todayStr)) {
+        continue;
       }
+
+      items.push({
+        title,
+        published_date: publishedDate,
+        link,
+        summary,
+      });
+      if (items.length >= maxItems) break;
     }
     return items;
   } catch {
@@ -511,7 +628,7 @@ function deduplicateItems(lists, limit = 8) {
   return combined;
 }
 
-async function fetchLiveGroundingContext(temple) {
+async function fetchLiveGroundingContext(temple, todayStr) {
   const templeUrls = [...(temple.officialFeeds || [])];
   for (const query of temple.searchQueries || []) {
     templeUrls.push(
@@ -527,8 +644,8 @@ async function fetchLiveGroundingContext(temple) {
   }
 
   const [templeResults, proxyResults] = await Promise.all([
-    Promise.all(templeUrls.map((u) => fetchRssItems(u, 5))),
-    Promise.all(proxyUrls.map((u) => fetchRssItems(u, 4))),
+    Promise.all(templeUrls.map((u) => fetchRssItems(u, todayStr, 5))),
+    Promise.all(proxyUrls.map((u) => fetchRssItems(u, todayStr, 4))),
   ]);
 
   return {
@@ -538,22 +655,21 @@ async function fetchLiveGroundingContext(temple) {
 }
 
 function buildTemplePrompt(temple, dates, history, liveContext = null) {
+  const currentYear = dates.today.dateStr.slice(0, 4);
   const liveSection = liveContext
-    ? `Live official bulletins & temple news fetched right now (last 3 days):
+    ? `Live official bulletins & temple news published in the last 3 days (${dates.minValidDate} to ${dates.today.dateStr}):
 ${JSON.stringify(liveContext.templeUpdates, null, 2)}
 
-Live travel & hotel occupancy proxy signals (trains, buses, flights, highway/toll jams, hotels in the last 3 days):
+Live travel & hotel news published in the last 3 days (${dates.minValidDate} to ${dates.today.dateStr}):
 ${JSON.stringify(liveContext.travelHotelSignals, null, 2)}
 
-Use ONLY the live items above plus stored history below. Do NOT invent any count, hotel percentage, or URL that is not in the items above.`
-    : `Use Google Search to find:
-1) The latest OFFICIAL pilgrim/darshan count and today's official status.
-2) Live travel & hotel proxy signals (special trains, extra buses, flights, highway/toll congestion, and local hotel occupancy) for ${temple.name}.`;
+Use ONLY the live items above plus stored history below. Do NOT invent any count, quote, date, title, or URL that is not explicitly present in the items above.`
+    : `Use Google Search to find ONLY sources published between ${dates.minValidDate} and ${dates.today.dateStr} (last 3 days).`;
 
-  return `You are a careful, factual pilgrim-rush researcher for Indian temples.
-Today in India (IST) is ${dates.today.dateStr} (${dates.today.weekday}).
-Tomorrow in India (IST) is ${dates.tomorrow.dateStr} (${dates.tomorrow.weekday}).
-The oldest acceptable official count date (3 days ago) is ${dates.minValidDate}.
+  return `You are a strict, factual pilgrim-rush researcher for Indian temples.
+Today's date (Asia/Kolkata): ${dates.today.dateStr} (${dates.today.weekday}).
+Tomorrow's date (Asia/Kolkata): ${dates.tomorrow.dateStr} (${dates.tomorrow.weekday}).
+Valid 3-day source window: ${dates.minValidDate} through ${dates.today.dateStr}.
 
 Target temple:
 - Temple: ${temple.name}, ${temple.state}
@@ -565,34 +681,45 @@ Recent stored local history for this temple (for tomorrow's prediction ONLY):
 - Same weekday last week (${dates.sameWeekdayLastWeek}): ${JSON.stringify(history.sameWeekdayLastWeek)}
 - Recent stored days: ${JSON.stringify(history.recent)}
 
-STRICT RULES:
+STRICT ACCURACY RULES:
 1. Return ONLY a single raw JSON object (no markdown fences, no commentary before or after).
-2. "last_count" MUST be an official reported pilgrim/darshan number from ${dates.minValidDate} through ${dates.today.dateStr}. If you do NOT find an official count from the last 3 days, set "last_count": null and "last_date": null. NEVER invent, guess, or reuse older counts.
-3. "today_status" must briefly report today's real status: wait time, daily caps/Virtual-Q limits, closures, or suspensions. If no live status update was found, say "No official live status update published today."
-4. "source_url" must be the actual URL of the most relevant official bulletin or credible news report from the results (or null if none found).
-5. "tomorrow_prediction":
-   - "low" and "high": integer crowd range ONLY when anchored to recent stored figures, a fresh official count, same weekday last week, or published daily caps. If no official numeric baseline or cap exists (or yatra is suspended), set "low": null and "high": null. Never invent numeric ranges out of thin air.
-   - "rush_level": classify tomorrow's expected crowd pressure as one of "Very High", "High", "Moderate", "Low", or "Suspended" using official updates PLUS travel/hotel proxy signals (trains, buses, flights, highway/toll congestion, hotel occupancy, holiday weekend). Set to null only if there is zero evidence at all.
-   - "travel_hotel_signal": one short factual sentence summarizing ONLY the real train/bus/flight/road-toll/hotel occupancy clues found in the last 3 days (or "No major travel or hotel surge reported." if none were found).
-   - "basis": short factual explanation combining official updates, stored history/caps/festivals, and travel/hotel pressure.
-   - "confidence": exactly "High", "Medium", or "Low".
-6. "tip": one plain-language practical tip for pilgrims, MAXIMUM 20 WORDS.
+2. FRESHNESS & YEAR CHECK: ONLY use sources published in the last 3 days (${dates.minValidDate} through ${dates.today.dateStr}). STRICTLY IGNORE any article from a previous year (before ${currentYear}), even if it matches the temple name and month.
+3. SOURCE FIELDS: Always return "source_date" ("YYYY-MM-DD" of the source's publication date), "source_title" (exact headline of that source), and "source_url". If NO relevant source published within ${dates.minValidDate}..${dates.today.dateStr} exists, set "source_date": null, "source_title": null, "source_url": null, "last_count": null, "last_date": null, and "today_status": "Not published".
+4. OFFICIAL COUNT: "last_count" MUST be an official reported pilgrim/darshan number dated ${dates.minValidDate} through ${dates.today.dateStr} from that dated source. If no official count from the last 3 days is in that source, set "last_count": null and "last_date": null. NEVER invent or reuse older counts.
+5. STRICT SOURCE ATTRIBUTION FOR "today_status" AND "tip":
+   - Every single claim in "today_status" and "tip" MUST come directly from that dated source ("source_title" / "source_date").
+   - NEVER attribute advice or statements to a temple board (e.g., "TTD advises...", "Shrine Board recommends...", "Trust urges...") UNLESS that exact dated source explicitly says the board stated it.
+   - "tip" must be plain language, MAXIMUM 20 WORDS. If no dated source within 3 days exists, use a neutral tip without naming any temple board.
+6. CONFIDENCE RULES (strictly enforced):
+   - "High" = official daily count ("last_count") dated today (${dates.today.dateStr}) or yesterday.
+   - "Medium" = official notice/count within the last 3 days (when "last_count" is present).
+   - "Low" = everything else. ANY temple with "last_count": null MUST have "confidence": "Low".
+7. TRAVEL & HOTEL SIGNAL:
+   - Return "travel_hotel_signal" ONLY if you have a separate, specific travel/transit/hotel article published between ${dates.minValidDate} and ${dates.today.dateStr} with its own "text", "source_title", "source_url", and "source_date".
+   - If there is NO dated travel/hotel source within 3 days, you MUST set "travel_hotel_signal": null (do NOT write filler like "No major surge reported").
 
 Required JSON format:
 {
-  "last_count": 72500,
+  "last_count": 83002,
   "last_date": "YYYY-MM-DD",
-  "today_status": "Concise wait time, daily cap, or closure status.",
+  "today_status": "Factual status drawn strictly from the dated source, or 'Not published'.",
   "source_url": "https://...",
+  "source_title": "Exact headline of the dated source",
+  "source_date": "YYYY-MM-DD",
   "tomorrow_prediction": {
-    "low": 68000,
-    "high": 80000,
+    "low": 75000,
+    "high": 85000,
     "rush_level": "High",
-    "travel_hotel_signal": "Special trains announced and highway traffic heavy; local hotels reporting high weekend occupancy.",
-    "basis": "Short factual reason referencing recent figures, weekday pattern, caps, festivals, and travel/hotel signals.",
+    "travel_hotel_signal": {
+      "text": "Short factual travel/hotel signal strictly from its own dated source.",
+      "source_title": "Exact travel/hotel article headline",
+      "source_url": "https://...",
+      "source_date": "YYYY-MM-DD"
+    },
+    "basis": "Short factual basis referencing only verified recent counts, history, caps, or dated sources.",
     "confidence": "High"
   },
-  "tip": "Plain-language pilgrim advice in 20 words or fewer."
+  "tip": "Plain-language pilgrim tip from the dated source, max 20 words."
 }`;
 }
 
@@ -629,8 +756,11 @@ async function fetchTempleWithGemini(ai, temple, dates, history) {
 
     const text = response?.text ?? "";
     const parsed = extractJsonObject(text);
-    const groundingUrl = extractGroundingUrl(response);
-    return normalizeTempleResult(temple, parsed, dates.today.dateStr, groundingUrl);
+    if (!parsed.source_url) {
+      const groundingUrl = extractGroundingUrl(response);
+      if (groundingUrl) parsed.source_url = groundingUrl;
+    }
+    return normalizeTempleResult(temple, parsed, dates.today.dateStr, [], history);
   } catch (err) {
     const msg = String(err?.message ?? "");
     const isSearchQuotaError =
@@ -640,8 +770,8 @@ async function fetchTempleWithGemini(ai, temple, dates, history) {
     }
 
     // Free-tier Gemini keys often restrict the paid googleSearch tool with 429.
-    // Fall back to live official RSS + recent Google News RSS (temple + travel/hotel signals) fed into Gemini.
-    const liveContext = await fetchLiveGroundingContext(temple);
+    // Fall back to live official RSS + recent Google News RSS (strictly filtered to last 3 days IST).
+    const liveContext = await fetchLiveGroundingContext(temple, dates.today.dateStr);
     const fallbackPrompt = buildTemplePrompt(temple, dates, history, liveContext);
     const response = await generateWithRetry(ai, {
       model: GEMINI_MODEL,
@@ -653,11 +783,11 @@ async function fetchTempleWithGemini(ai, temple, dates, history) {
 
     const text = response?.text ?? "";
     const parsed = extractJsonObject(text);
-    const fallbackUrl =
-      liveContext.templeUpdates[0]?.link ||
-      liveContext.travelHotelSignals[0]?.link ||
-      null;
-    return normalizeTempleResult(temple, parsed, dates.today.dateStr, fallbackUrl);
+    const allLiveItems = [
+      ...liveContext.templeUpdates,
+      ...liveContext.travelHotelSignals,
+    ];
+    return normalizeTempleResult(temple, parsed, dates.today.dateStr, allLiveItems, history);
   }
 }
 
@@ -701,18 +831,21 @@ async function runAiRefresh() {
             {
               last_count: null,
               last_date: null,
-              today_status: "Status refresh failed — please review before approving.",
+              today_status: "Not published",
               source_url: null,
+              source_title: null,
+              source_date: null,
               tomorrow_prediction: {
                 low: null,
                 high: null,
+                travel_hotel_signal: null,
                 basis: "Refresh error for this temple.",
                 confidence: "Low",
               },
-              tip: "Check the official temple website for live darshan timings before travel.",
+              tip: "Check official darshan updates before traveling.",
             },
             today.dateStr,
-            null
+            []
           );
         }
       })
@@ -765,6 +898,7 @@ function renderUnauthorizedHtml() {
 
 function renderAdminHtml(draft, latest, token) {
   const hasDraft = Boolean(draft && Array.isArray(draft.temples));
+  const todayStr = getIstDateInfo(0).dateStr;
   const isAlreadyPublished =
     hasDraft &&
     latest &&
@@ -774,9 +908,43 @@ function renderAdminHtml(draft, latest, token) {
   const cardsHtml = hasDraft
     ? draft.temples
         .map((t) => {
+          const sourceDate = t.source_date || null;
+          const sourceAge = sourceDate
+            ? daysBetweenDateStrings(sourceDate, todayStr)
+            : null;
+          const sourceIsOlderThan3Days = Boolean(
+            t.source_stale ||
+              (sourceDate && (sourceAge === null || sourceAge > 3 || sourceAge < 0))
+          );
+
+          const lastDateOlderThan3Days = Boolean(
+            t.last_date && !isWithinLast3Days(t.last_date, todayStr)
+          );
+
+          const rawSignal = t.tomorrow_prediction?.travel_hotel_signal;
+          const hasDatedSignal = Boolean(
+            rawSignal &&
+              typeof rawSignal === "object" &&
+              rawSignal.text &&
+              rawSignal.source_date &&
+              rawSignal.source_url
+          );
+          const signalIsStale = Boolean(
+            hasDatedSignal && !isWithinLast3Days(rawSignal.source_date, todayStr)
+          );
+
+          const cardStale =
+            sourceIsOlderThan3Days || lastDateOlderThan3Days || signalIsStale;
+
           const lastReported =
             typeof t.last_count === "number"
-              ? `${formatIndianNumber(t.last_count)}${t.last_date ? ` (${escapeHtml(t.last_date)})` : ""}`
+              ? `${formatIndianNumber(t.last_count)}${
+                  t.last_date
+                    ? ` <span class="${lastDateOlderThan3Days ? "stale-inline" : "metric-date"}">(${escapeHtml(
+                        t.last_date
+                      )}${lastDateOlderThan3Days ? " — >3 days old" : ""})</span>`
+                    : ""
+                }`
               : `<span class="not-published">Not published</span>`;
 
           const hasRange =
@@ -791,26 +959,50 @@ function renderAdminHtml(draft, latest, token) {
               ? `${escapeHtml(rushLevel === "Suspended" ? "Yatra Suspended" : `${rushLevel} Rush`)}`
               : `<span class="not-published">Unavailable</span>`;
 
-          const travelSignalHtml = t.tomorrow_prediction?.travel_hotel_signal
-            ? `<p class="signal-text"><strong>Travel &amp; Hotel Signal:</strong> ${escapeHtml(
-                t.tomorrow_prediction.travel_hotel_signal
-              )}</p>`
+          const travelSignalHtml = hasDatedSignal
+            ? `<p class="signal-text ${signalIsStale ? "stale-box" : ""}">
+                <strong>Travel &amp; Hotel Signal:</strong> ${escapeHtml(rawSignal.text)}
+                <span class="signal-source">
+                  (<a href="${escapeHtml(rawSignal.source_url)}" target="_blank" rel="noopener noreferrer" class="source-link">${escapeHtml(
+                    rawSignal.source_title || "Source"
+                  )}</a> — <span class="${signalIsStale ? "stale-inline" : ""}">${escapeHtml(
+                    rawSignal.source_date
+                  )}${signalIsStale ? " — OLDER THAN 3 DAYS" : ""}</span>)
+                </span>
+              </p>`
             : "";
 
           const confidence = escapeHtml(t.tomorrow_prediction?.confidence || "Low");
           const confClass = `badge-${confidence.toLowerCase()}`;
+
+          let sourceDateBadgeHtml = `<span class="source-date-pill source-date-none">Source date: None (Not published)</span>`;
+          if (sourceDate) {
+            sourceDateBadgeHtml = sourceIsOlderThan3Days
+              ? `<span class="source-date-pill source-date-stale">Source date: ${escapeHtml(
+                  sourceDate
+                )} — OLDER THAN 3 DAYS</span>`
+              : `<span class="source-date-pill source-date-fresh">Source date: ${escapeHtml(
+                  sourceDate
+                )}</span>`;
+          }
+
           const sourceHtml = t.source_url
-            ? `<a href="${escapeHtml(t.source_url)}" target="_blank" rel="noopener noreferrer" class="source-link">Source &#8599;</a>`
+            ? `<a href="${escapeHtml(t.source_url)}" target="_blank" rel="noopener noreferrer" class="source-link">${escapeHtml(
+                t.source_title || "Source"
+              )} &#8599;</a>`
             : `<span class="muted">No source link</span>`;
 
           return `
-            <article class="temple-card">
+            <article class="temple-card ${cardStale ? "card-stale" : ""}">
               <div class="card-header">
                 <div>
                   <h2>${escapeHtml(t.name)}</h2>
                   <p class="state-label">${escapeHtml(t.state)}</p>
                 </div>
                 <span class="badge ${confClass}">${confidence}</span>
+              </div>
+              <div class="admin-source-bar">
+                ${sourceDateBadgeHtml}
               </div>
               <div class="metric-row">
                 <span class="metric-label">Last reported</span>

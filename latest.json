@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26T08:53:46.499Z",
+  "generated_at": "2026-12-26T10:13:50.652Z",
   "report_date": "2026-12-26",
   "tomorrow_date": "2026-12-27",
   "tomorrow_weekday": "Sunday",
@@ -13,17 +13,25 @@
       "state": "Andhra Pradesh",
       "last_count": 83002,
       "last_date": "2026-12-25",
-      "today_status": "Vaikunta Dwara Darshan is ongoing with an unprecedented 48-hour wait time; outside lines extend to Gate No. 67, Silathoranam. VIP break darshan is cancelled for December 27-29, and pilgrims are advised to postpone visits",
+      "today_status": "Vaikunta Dwara Darshan is ongoing with an unprecedented 48-hour wait time; outside queue line is adding at Gate No. 67, Silathoranam, and VIP break darshan is cancelled for December 27-29.",
       "source_url": "https://news.tirumala.org/total-pilgrims-who-had-darshan-on-25-12-2026-83002/",
+      "source_title": "Total pilgrims who had darshan on 25.12.2026: 83,002",
+      "source_date": "2026-12-26",
+      "source_stale": false,
       "tomorrow_prediction": {
         "low": 75000,
         "high": 85000,
-        "rush_level": "Very High",
-        "travel_hotel_signal": "Tirupati sees massive pilgrim influx with over 1.7 lakh reported visitors and extensive queue arrangements.",
-        "basis": "Based on official daily darshan figures exceeding 83,000, a 48-hour wait time during Vaikunta Dwara Darshan, and TTD's cancellation of VIP break darshan for December 27-29.",
+        "rush_level": "High",
+        "travel_hotel_signal": {
+          "text": "Tirupati sees 1.7 lakh pilgrims; TTD shuts Vaikuntam queue entry, advises postponing visits.",
+          "source_title": "Tirupati sees 1.7 lakh pilgrims; TTD shuts Vaikuntam queue entry, advises postponing visits - The New Indian Express",
+          "source_url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxQWjhMZFZURkpyUVJ6UUZTblVLM1UtQ3hRaVdxOG5yNDJ6SEw0T0NfTGh5VWlQQmhPWXVPZjZpS1lURDQzWDY0SjdlRUU4UndxNmVfdm5vSTJJNmhLRUhxOGo4aVJzc0Z5TW9YdUY4OHBvWFJyclR3a2h4NUxLMWZCTzllU2RqaEhyUk40UF9oQnptR0Y3VWNTdXduTFVfM2dZa05yZDFNb0JsdVJLY3JpSUZfbEUwM3hTRTlCX1NnOGtobndRRWs4WWctdDBKaWMxVk1HcDMxSjcyd3VjX3RzNjdab2k4UDgteXRr0gH4AUFVX3lxTE5BbzBLV3NhRElVM2FJWFN3ZHVOdi1EaVVNZXhMdEVCYzRHaEZ3dU4xTXNHcFdVVzVBZm5lcy1hQ0FfTlB1NTVRQmc0dHIxRmRHYTk4NUhlb1NXTTVpeUVxdlBzcjZsdmNjTG9zcG1SMzZOSUdGTmMzLTZpV3ltVFQtN09oYlpodW9La0plLUd3d3Z3NU4xYWRlVTFQdndNRzlOV0pfZVNRdTdUV0tuRmRTM29GRGQzODZpc3RpRzhQR21uSkpmajE0cHdaV0g4bnhIc1RseHR6SXZFMklEcTJjQzhoU3RnOVFTTl9HazdpWWt1blIzcXE5?oc=5",
+          "source_date": "2026-12-26"
+        },
+        "basis": "Based on the recent official daily darshan count of 83,002 and an ongoing 48-hour wait time during Vaikunta Dwara Darshan.",
         "confidence": "High"
       },
-      "tip": "Expect a 48-hour wait and consider postponing your visit as advised by TTD."
+      "tip": "Expect a 48-hour darshan wait; families are urged to postpone visits due to unprecedented pilgrim rush."
     },
     {
       "id": "sabarimala",
@@ -31,17 +39,25 @@
       "state": "Kerala",
       "last_count": null,
       "last_date": null,
-      "today_status": "Heavy rush and overcrowding reported with spot bookings completely stopped starting December 25; Virtual Queue pass is now mandatory.",
+      "today_status": "Sabarimala witnesses heavy rush with spot bookings completely stopped starting December 25 and Virtual Queue passes becoming mandatory.",
       "source_url": "https://news.google.com/rss/articles/CBMimwJBVV95cUxOd21nS2dFOFNmeWVoZzVqRUZHN2EtWThFX050d0JSamZtemdxd0cyMWhnTTlGT2Nyb0d5ZjcycVRDWmhybHFNalpaUHBGdEtkTHJmemFrbUd5SjZJb3M3UnR5Zk93TW11TVJrM1ZocndEYTUxX2ZCOU1LcXdpLWJBTUhPWHJ2TUZ3ekZHNmVMZ3dQa1RyR25VSXl3M0VSanBfS1RjTFNFUVZRT3A5X2RScktEWWQwU1pRNTJuTmFQVHR4akJNZ3JhVm5rUTB5WGZyWno5LTZCaFkxekdaVWtmQkc1RFYydVBhRFpRZU9fU014TTlzaFRZMjM1ZzBoZzRkNi1WWXhGOUxyX0pYWXVhbGUxWTRyWDNpM3Zv0gGgAkFVX3lxTE1IOWlIV2labXhIZUlwNnM5VG16WWZhOGZPSEo4NklYc2U2bXhzUy0tVjAtMXVKSDRUbmVFNnZOWU5IZHNrTU1jeklmNFpKYWg3bkpnaUZBXzQ1U2FIM0NteEcwY1FpYTY1N3VRZUZ0SktrcmNNbG1jeEZvajcwUkNXVzR1FmVpcFVZS3lqTlJTSnY4d1QzaWRfUGlvamZCTVcwWjBJZnJnRjRPVERBMjhYSGdrcmFuWjRhRjZfbUhyRDJBR1hmbWJSTTM5aG94LWVhZndOZFFESkhoUkR0dUVTYXZnYnRfLUJhSjZ2azhBSnBCcGF5YmxOR0QzcmVPV0ZrQldjOERyX1RORlNIUm1Zd1p2T0NaeEt1NHJXeUpMNA?oc=5",
+      "source_title": "Sabarimala darshan ticket booking stops: Check sabarimala virtual Q website, rules, process, timings, dat - The Economic Times",
+      "source_date": "2026-12-26",
+      "source_stale": false,
       "tomorrow_prediction": {
         "low": null,
         "high": null,
-        "rush_level": "Very High",
-        "travel_hotel_signal": "KSRTC bus services expanded for heavy rush, accompanied by traffic backups, hours-long pilgrim wait times, and transit disruptions in Erumeli.",
-        "basis": "Official bulletins confirm heavy crowds, severe coordination gaps, and the mandatory requirement of Virtual Queue passes following the complete suspension of spot bookings.",
-        "confidence": "High"
+        "rush_level": "High",
+        "travel_hotel_signal": {
+          "text": "KSRTC bus services expanded for Sabarimala rush and 618 buses set for Makaravilakku.",
+          "source_title": "KSRTC 618 buses set for Sabarimala Makaravilakku - Urban Acres",
+          "source_url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE0weVVIUWh2ME9CVngtQXVXLXo5QlZjUl9aMEZZUE5pZUs4TFBwd1UtZ08zTUZoUXMwbWFJMTRYN2M3M0Zkd1g0TmdhVTBaVDFodHdJVGNWSmo2VF9KbXJvYUZzVE5uRjZxS3dGeklXTE5DN3MtNTh5S3d3?oc=5",
+          "source_date": "2026-12-26"
+        },
+        "basis": "Heavy pilgrim rush continues with virtual queue passes mandatory and spot bookings completely stopped.",
+        "confidence": "Low"
       },
-      "tip": "Spot booking is suspended; ensure you secure a mandatory Virtual Queue pass before starting your journey."
+      "tip": "Ensure you have a mandatory Virtual Queue pass as spot bookings are stopped."
     },
     {
       "id": "vaishno-devi",
@@ -49,17 +65,25 @@
       "state": "Jammu & Kashmir",
       "last_count": null,
       "last_date": null,
-      "today_status": "Vaishno Devi Yatra has been temporarily suspended due to heavy rain and inclement weather, with fresh registrations halted until further orders.",
-      "source_url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPc3o3YUhXNmRucXRLY0p3Qmlnd2wtVUZ4U09ycU5yRE9JclZad1QtRVZmRWwxWVJDa0QtMTUyYm5wWXJpZVNZWGNScjNIVkpoY1o4RktFZzhWVWw1MHhpaUxDajRILVVpSDBkaEtZQXYtNnNhX3lGaU4tRGlReG1VSkNDYXJ5MlY4VV96UzQtaE44czVEcWdmdXZVYTdhSVFfQzh5R2dQeGxBcFZvRG9sVlZrcERXY1ZDem9YdlNHd9IBxAFBVV95cUxPakY4UEZWb3I0Yzl3SmV3LXRrQ1daQVhFRDQ4VUVRUjJDZ0ppY2pTUG5fWkRJOWpKMXFqdmQxb21uZ254WG5VRXZOaDM2UWN1dll0ZnhaRkFRMUhZVlBoX1FwMFRCcFhBVnBoSy1kUGxUb1dacDFJQ05hNFE1MlpZbHVlcHY1YjF1RmZDU3A2cTBVbDFqU1hPQm0yS1VMS2FyYWVpOTZxMi1iSzQ1MExRelV4dGdWQU5EVkNsejMzbkhqaF9L?oc=5",
+      "today_status": "Mata Vaishno Devi Yatra has been temporarily suspended till further orders due to heavy rain and inclement weather, and fresh registrations are halted.",
+      "source_url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxQM2RlR0tmVXBCa0tmbGR6OVpmYnN3TWd5SzVpN0VBMW9Wb3BINTB1d0EyRUhJYlREbUdxZ0N2N3M1R1ZsZFh4dDhNTFdjZkh1RmhxM3ZTX1I4T1F0dG94c0Q3dVJESzdCY21pa18yYlFfT0F4U2hmVi00MkV6S3ZiRjF6SFc1VGdLVjlMbkYwTThPdGloU2lzeFR6X3RzaTVFVXlaRzFRQlIwUVhvQVI0M2R4N3FMdU5tRWdRSzlWTmxyWmJsZkZkZUhTUW1ZTy1LUzE1Tkp3Tm5pMG1POVJEWGRqU0Q0UdIB6wFBVV95cUxOLTNUUnRiZ3JsT1NqS2FFTE9jOVdoMUFxYWpMSkxaNUNZTlJpM0R1MXpHYm5pdmxJNndwSzR1UVlyYmVvYnpCNC1KQXF3bW8wOVVTNjdWZ0JVUVdGTXJpWmw5NVRhZVE4ZE40U29WWnE3VWJHQm5uOFRGbkRMVnFseTFoeWtYN2lEZ0l6OHNXcEI5MG1HRloxUzg3UzcxMTNJelR6N3RsNXZ2aDI3MXRna2xLZ21xS0pQVTNaZHdwblk0X3JpM1lLWFd2cDRtRWFncTRmWDZ1bGI2bkJTRE9UZjlTV2R3U2kwdEpF?oc=5",
+      "source_title": "Mata Vaishno Devi Yatra Suspended Till Further Orders Amid Heavy Rain, Fresh Registrations Halted - News18",
+      "source_date": "2026-12-26",
+      "source_stale": false,
       "tomorrow_prediction": {
         "low": null,
         "high": null,
-        "rush_level": "Suspended",
-        "travel_hotel_signal": "Northern Railway announced a special train from Srinagar to Katra amid highway closures and flight cancellations.",
-        "basis": "The yatra is currently suspended due to heavy rain and inclement weather, and fresh registrations remain halted.",
-        "confidence": "High"
+        "rush_level": "Low",
+        "travel_hotel_signal": {
+          "text": "Northern Railway announced a special train from Srinagar to Katra amid highway closure and flight cancellations.",
+          "source_title": "Northern Railway announces special train from Srinagar to Katra amid highway closure, flight cancellations - KNS – Kashmir News Service",
+          "source_url": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxQTlEtZFFWVUtQUXZTX0lUR216bW9rSXRoWUh5RGI1d2xpN3hJQkRMeWdDTTZOSE1PR0d2ejVtb1hEX1BfSkw5a1dIa01iUk1vY2pYYWFUa1RZczZIVDAyOHdTcGpxQnBBd2ZNb0YwWDIxbFVmT3lOQ2ZrUlNHSHVWS1ZTc2pyekVMVmV0cy1kQ0ltd2YwR2FaLUJXRmg5c0ljZ0ptMlpzbTR3OENUbTNORkxUMGtwem96VGxtMTV5SEhrc1hjajVjMHQ3UzZtN0VybThNUC0zYw?oc=5",
+          "source_date": "2026-12-26"
+        },
+        "basis": "Yatra is currently suspended due to inclement weather and heavy rain with fresh registrations halted.",
+        "confidence": "Low"
       },
-      "tip": "Check official Shrine Board updates before traveling, as the yatra is currently suspended due to weather."
+      "tip": "Do not attempt the yatra until official suspension orders are lifted and registrations resume."
     },
     {
       "id": "kashi-vishwanath",
@@ -67,17 +91,20 @@
       "state": "Uttar Pradesh",
       "last_count": null,
       "last_date": null,
-      "today_status": "No official live status update published today.",
-      "source_url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPb2dRZ2pSRzB6OWdwVXhfSGJwSVZoZmgzVkpIQ055dzBVNUJzcXhucEx3VTk0dEZtdlFZYlQ2Z2doWE5PZFlYY1ZpbDlXLWxIc2hPd1hoSnpaVWoyS3ZHanIxWE13aFQxeUZoTURCQnpIa1B0am1ZMW9CamJIendlVzA4MThJTTVFZFpiem1YVDk2UGRzS1luZVFlWEJNVTcyeXZDYnZqVUw1NmdwQnFtcUEwRTRyQXhRWlVSZkRqdHc4d9IBzwFBVV95cUxQRE1FTjZMWDhJaDNKeTUxd0NmRHRLR3N0djZSUDZuUVNlODRGWUpkR21GUTFSQWM2Z2xqSDJwVGRMNV9PTmsydHBZb2lwSURsTUN6SWFrSW94WFU3R3lLb0VBRzVoT3d0TFk2TWJta1ptQnFBM21FWjdDZ1doazNRZlJ6MFhzbmhSWHI2RU1ZcmpyanEtcGdIN05lRWlMVUN5azNaeXpJSzFxTmZlcmp1Z0xMRU8tdG5WM2dONmtoT3ZKaHBZbHhUWlJhRWsyLWM?oc=5",
+      "today_status": "Not published",
+      "source_url": null,
+      "source_title": null,
+      "source_date": null,
+      "source_stale": false,
       "tomorrow_prediction": {
         "low": null,
         "high": null,
-        "rush_level": "High",
-        "travel_hotel_signal": "No major travel or hotel surge reported.",
-        "basis": "Expected high weekend rush and ongoing cultural events like Kashi Tamil Sangamam 5.0, despite the absence of recent official numeric headcounts.",
-        "confidence": "Medium"
+        "rush_level": null,
+        "travel_hotel_signal": null,
+        "basis": "No official source published within the last 3 days.",
+        "confidence": "Low"
       },
-      "tip": "Arrive early for darshan and keep yourself updated on local traffic diversions."
+      "tip": "Check official temple channels before planning your visit."
     },
     {
       "id": "shirdi-sai-baba",
@@ -85,17 +112,20 @@
       "state": "Maharashtra",
       "last_count": null,
       "last_date": null,
-      "today_status": "No official live status update published today.",
+      "today_status": "Not published",
       "source_url": null,
+      "source_title": null,
+      "source_date": null,
+      "source_stale": false,
       "tomorrow_prediction": {
         "low": null,
         "high": null,
-        "rush_level": "High",
-        "travel_hotel_signal": "No major travel or hotel surge reported.",
-        "basis": "Tomorrow is Sunday, a standard weekend high-rush day for Shirdi Sai Baba temple, though no recent official numeric count or live bulletin is available.",
+        "rush_level": null,
+        "travel_hotel_signal": null,
+        "basis": "No official source published within the last 3 days.",
         "confidence": "Low"
       },
-      "tip": "Book online darshan in advance and expect longer weekend wait times."
+      "tip": "Check official temple channels before planning your visit."
     },
     {
       "id": "ram-mandir",
@@ -103,17 +133,20 @@
       "state": "Uttar Pradesh",
       "last_count": null,
       "last_date": null,
-      "today_status": "No official live visitor count or wait time update published today; VIP visits including President Murmu are ongoing.",
+      "today_status": "President Murmu begins her 3-day UP visit to offer prayers at the Ram Temple, amidst ongoing VIP visits.",
       "source_url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOWlUtd1RDRnh5TUUyYmN4ekNHUUlaZDJJbEZFRjNJOGgtT05LRVFUWWE5YnVXMjZycF9nUE12RFRRaVhRUnRRaE50cnNmUTIyUFlkN05BcDFTb0REZkFSaUxrN3lkY0ptY0t2YTMwSFBZdzN0NVJXQWhSaGpIUjFjejZ1SW5KN3JTRDNuR3ZPa0dCbWRFRmFjSmtYWTZHMnVkbGRmNFBFVQ?oc=5",
+      "source_title": "President Murmu to begin 3-day UP visit today, will offer prayers at Ram Temple - DD News",
+      "source_date": "2026-12-25",
+      "source_stale": false,
       "tomorrow_prediction": {
         "low": null,
         "high": null,
-        "rush_level": "High",
-        "travel_hotel_signal": "No major travel or hotel surge reported.",
-        "basis": "Ongoing high-profile VIP visits by the President and leaders alongside weekend pilgrimage traffic indicate substantial crowds, though no official numerical count or cap baseline is currently published.",
-        "confidence": "Medium"
+        "rush_level": "Low",
+        "travel_hotel_signal": null,
+        "basis": "Based on recent stored history showing ongoing VIP visits and President Murmu's 3-day UP visit to offer prayers at the Ram Temple.",
+        "confidence": "Low"
       },
-      "tip": "Check ahead for VIP visit schedules and security restrictions before planning your darshan."
+      "tip": "Expect heavy security and VIP movement due to ongoing presidential visits."
     }
   ]
 }
