@@ -1,0 +1,13 @@
+# Secrets & local environment
+.env
+.env.local
+.env.*.local
+
+# Dependencies & deploy bundles
+node_modules/
+temple-rush.zip
+
+# Logs & OS files
+npm-debug.log*
+.DS_Store
+Thumbs.db
