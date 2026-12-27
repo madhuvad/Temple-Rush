@@ -16,6 +16,7 @@ const DATA_DIR = path.join(__dirname, "data");
 const HISTORY_DIR = path.join(DATA_DIR, "history");
 const DRAFT_PATH = path.join(DATA_DIR, "draft.json");
 const LATEST_PATH = path.join(DATA_DIR, "latest.json");
+const CALENDAR_PATH = path.join(DATA_DIR, "calendar.json");
 const PUBLIC_DIR = path.join(__dirname, "public");
 
 const TEMPLES = [
@@ -317,11 +318,57 @@ async function loadRecentHistoryForTemple(templeId, todayStr, sameWeekdayLastWee
   return { recent, sameWeekdayLastWeek };
 }
 
+async function loadCalendar() {
+  const primary = await readJsonFile(CALENDAR_PATH);
+  if (primary) return primary;
+  return readJsonFile(path.join(__dirname, "calendar.json"));
+}
+
+function getTempleCalendarInfo(calendarDoc, templeId, todayStr, tomorrowStr) {
+  const entry = calendarDoc?.temples?.[templeId] || {};
+  const closures = Array.isArray(entry.closures) ? entry.closures : [];
+  const specialDays = Array.isArray(entry.special_days) ? entry.special_days : [];
+
+  const tomorrowClosure =
+    closures.find(
+      (c) =>
+        typeof c?.closed_from === "string" &&
+        typeof c?.closed_to === "string" &&
+        tomorrowStr >= c.closed_from &&
+        tomorrowStr <= c.closed_to
+    ) || null;
+
+  const upcomingSpecialDays = specialDays.filter((s) => {
+    if (typeof s?.date !== "string") return false;
+    const diff = daysBetweenDateStrings(todayStr, s.date);
+    return diff !== null && diff >= 0 && diff <= 21;
+  });
+
+  const dailyCap =
+    typeof entry.daily_cap === "number" && Number.isFinite(entry.daily_cap) && entry.daily_cap > 0
+      ? Math.round(entry.daily_cap)
+      : null;
+
+  return {
+    dailyCap,
+    capLabel: typeof entry.cap_label === "string" ? entry.cap_label : null,
+    tomorrowClosure,
+    upcomingSpecialDays,
+    closures,
+  };
+}
+
 function computeBusiestSummary(temples, tomorrowInfo) {
   let busiest = null;
   let busiestScore = -1;
+  const closedNotes = [];
 
   for (const temple of temples) {
+    if (temple.tomorrow_prediction?.is_closed) {
+      const notice = temple.tomorrow_prediction.closed_notice || "Closed";
+      closedNotes.push(`${temple.name} is ${notice.charAt(0).toLowerCase()}${notice.slice(1)}`);
+      continue;
+    }
     const low = temple.tomorrow_prediction?.low;
     const high = temple.tomorrow_prediction?.high;
     if (typeof low === "number" && typeof high === "number" && high > 0) {
@@ -333,13 +380,17 @@ function computeBusiestSummary(temples, tomorrowInfo) {
     }
   }
 
-  if (!busiest) {
-    return `Crowd estimates for ${tomorrowInfo.weekday} (${tomorrowInfo.dateStr}) are currently being updated.`;
+  let mainText = busiest
+    ? `Tomorrow (${tomorrowInfo.weekday}), ${busiest.name} is expected to be the busiest temple at an estimated ${formatIndianNumber(
+        busiest.tomorrow_prediction.low
+      )}–${formatIndianNumber(busiest.tomorrow_prediction.high)} pilgrims (estimate, not official).`
+    : `Crowd estimates for ${tomorrowInfo.weekday} (${tomorrowInfo.dateStr}) are currently being updated.`;
+
+  if (closedNotes.length > 0) {
+    mainText += ` ${closedNotes.join("; ")}.`;
   }
 
-  const lowStr = formatIndianNumber(busiest.tomorrow_prediction.low);
-  const highStr = formatIndianNumber(busiest.tomorrow_prediction.high);
-  return `Tomorrow (${tomorrowInfo.weekday}), ${busiest.name} is expected to be the busiest temple at an estimated ${lowStr}–${highStr} pilgrims (estimate, not official).`;
+  return mainText;
 }
 
 // ---------------------------------------------------------------------------
@@ -408,7 +459,14 @@ function normalizeTravelHotelSignal(rawSig, todayStr) {
   };
 }
 
-function normalizeTempleResult(temple, raw, todayStr, liveItems = [], history = null) {
+function normalizeTempleResult(
+  temple,
+  raw,
+  todayStr,
+  liveItems = [],
+  history = null,
+  calendarInfo = null
+) {
   // 1. Resolve and strictly validate source_date, source_title, source_url
   let sourceUrl = sanitizeUrl(raw?.source_url);
   let sourceTitle =
@@ -433,6 +491,7 @@ function normalizeTempleResult(temple, raw, todayStr, liveItems = [], history = 
   // 2. Enforce strict 3-day server rejection on count & status
   let lastCount = null;
   let lastDate = null;
+  let lastDateExact = false;
   let todayStatus = "Not published";
   let tip = "Check official temple channels before planning your visit.";
 
@@ -444,10 +503,19 @@ function normalizeTempleResult(temple, raw, todayStr, liveItems = [], history = 
         ? Math.round(raw.last_count)
         : null;
     const candidateDate = parseDateToIstString(raw?.last_date);
+    const modelMarkedExact = raw?.last_date_exact === true;
 
-    if (candidateCount !== null && isWithinLast3Days(candidateDate, todayStr)) {
-      lastCount = candidateCount;
-      lastDate = candidateDate;
+    if (candidateCount !== null) {
+      if (candidateDate && isWithinLast3Days(candidateDate, todayStr)) {
+        lastCount = candidateCount;
+        lastDate = candidateDate;
+        lastDateExact = modelMarkedExact;
+      } else if (!candidateDate && sourceDate) {
+        // Count day unclear -> fall back to article report date, labeled "reported on <date>"
+        lastCount = candidateCount;
+        lastDate = sourceDate;
+        lastDateExact = false;
+      }
     }
 
     if (typeof raw?.today_status === "string" && raw.today_status.trim()) {
@@ -471,7 +539,14 @@ function normalizeTempleResult(temple, raw, todayStr, liveItems = [], history = 
     }
   }
 
-  // 3. Validate tomorrow prediction range (never invent numeric ranges without a real count anchor)
+  // 3. Check calendar closure for tomorrow FIRST
+  const tomorrowClosure = calendarInfo?.tomorrowClosure || null;
+  const isClosedTomorrow = Boolean(tomorrowClosure);
+  const closedNotice = isClosedTomorrow
+    ? `Closed — reopens ${tomorrowClosure.reopens || "soon"}`
+    : null;
+
+  // Validate tomorrow prediction range (blocked if closed tomorrow OR no real count anchor)
   const hasHistoricalCount = Boolean(
     history?.sameWeekdayLastWeek?.last_count ||
       (Array.isArray(history?.recent) &&
@@ -480,6 +555,7 @@ function normalizeTempleResult(temple, raw, todayStr, liveItems = [], history = 
   const hasNumericAnchor = lastCount !== null || hasHistoricalCount;
 
   let low =
+    !isClosedTomorrow &&
     sourceFresh &&
     hasNumericAnchor &&
     typeof raw?.tomorrow_prediction?.low === "number" &&
@@ -489,6 +565,7 @@ function normalizeTempleResult(temple, raw, todayStr, liveItems = [], history = 
       : null;
 
   let high =
+    !isClosedTomorrow &&
     sourceFresh &&
     hasNumericAnchor &&
     typeof raw?.tomorrow_prediction?.high === "number" &&
@@ -527,23 +604,41 @@ function normalizeTempleResult(temple, raw, todayStr, liveItems = [], history = 
     }
   }
 
+  // 5. Known daily cap check (flags on admin page if exceeded)
+  const dailyCap = calendarInfo?.dailyCap ?? null;
+  const capWarning =
+    typeof lastCount === "number" && typeof dailyCap === "number" && lastCount > dailyCap
+      ? {
+          count: lastCount,
+          daily_cap: dailyCap,
+          cap_label: calendarInfo?.capLabel || null,
+        }
+      : null;
+
   const rawRush = String(raw?.tomorrow_prediction?.rush_level ?? "").trim();
   const rushLevel =
+    !isClosedTomorrow &&
     sourceFresh &&
     ["Very High", "High", "Moderate", "Low", "Suspended"].includes(rawRush)
       ? rawRush
       : null;
 
-  // 5. Only keep Travel & Hotel Signal if it has its own valid dated source within 3 days
+  // 6. Only keep Travel & Hotel Signal if it has its own valid dated source within 3 days
   const travelHotelSignal = normalizeTravelHotelSignal(
     raw?.tomorrow_prediction?.travel_hotel_signal,
     todayStr
   );
 
-  const basis =
-    sourceFresh &&
-    typeof raw?.tomorrow_prediction?.basis === "string" &&
-    raw.tomorrow_prediction.basis.trim()
+  // If closed tomorrow per calendar.json, override basis and tip directly from the calendar
+  if (isClosedTomorrow && tomorrowClosure.tip) {
+    tip = trimToMaxWords(tomorrowClosure.tip, 20);
+  }
+
+  const basis = isClosedTomorrow
+    ? tomorrowClosure.reason || "Scheduled temple closure per temple calendar."
+    : sourceFresh &&
+        typeof raw?.tomorrow_prediction?.basis === "string" &&
+        raw.tomorrow_prediction.basis.trim()
       ? raw.tomorrow_prediction.basis.trim().slice(0, 220)
       : sourceStale
         ? `Source rejected on server because source_date (${sourceDate}) is older than 3 days.`
@@ -555,13 +650,17 @@ function normalizeTempleResult(temple, raw, todayStr, liveItems = [], history = 
     state: temple.state,
     last_count: lastCount,
     last_date: lastDate,
+    last_date_exact: lastCount !== null ? lastDateExact : false,
     count_source_type: countSourceType,
+    cap_warning: capWarning,
     today_status: todayStatus,
     source_url: sourceUrl,
     source_title: sourceTitle,
     source_date: sourceDate,
     source_stale: sourceStale,
     tomorrow_prediction: {
+      is_closed: isClosedTomorrow,
+      closed_notice: closedNotice,
       low,
       high,
       rush_level: rushLevel,
@@ -681,7 +780,13 @@ async function fetchLiveGroundingContext(temple, todayStr) {
   };
 }
 
-function buildTemplePrompt(temple, dates, history, liveContext = null) {
+function buildTemplePrompt(
+  temple,
+  dates,
+  history,
+  liveContext = null,
+  calendarInfo = null
+) {
   const currentYear = dates.today.dateStr.slice(0, 4);
   const liveSection = liveContext
     ? `Live official bulletins & temple news published in the last 3 days (${dates.minValidDate} to ${dates.today.dateStr}):
@@ -690,8 +795,13 @@ ${JSON.stringify(liveContext.templeUpdates, null, 2)}
 Live travel & hotel news published in the last 3 days (${dates.minValidDate} to ${dates.today.dateStr}):
 ${JSON.stringify(liveContext.travelHotelSignals, null, 2)}
 
-Use ONLY the live items above plus stored history below. Do NOT invent any count, quote, date, title, or URL that is not explicitly present in the items above.`
+Use ONLY the live items above plus stored history and temple calendar below. Do NOT invent any count, quote, date, title, or URL that is not explicitly present in the items above.`
     : `Use Google Search to find ONLY sources published between ${dates.minValidDate} and ${dates.today.dateStr} (last 3 days).`;
+
+  const calendarSection = `Temple calendar (data/calendar.json):
+- Tomorrow (${dates.tomorrow.dateStr}) scheduled closure: ${JSON.stringify(calendarInfo?.tomorrowClosure || null)}
+- Upcoming special days / festivals: ${JSON.stringify(calendarInfo?.upcomingSpecialDays || [])}
+- Known daily cap: ${calendarInfo?.dailyCap ? `${calendarInfo.dailyCap} (${calendarInfo.capLabel || "official cap"})` : "none listed"}`;
 
   return `You are a strict, factual pilgrim-rush researcher for Indian temples.
 Today's date (Asia/Kolkata): ${dates.today.dateStr} (${dates.today.weekday}).
@@ -701,6 +811,8 @@ Valid 3-day source window: ${dates.minValidDate} through ${dates.today.dateStr}.
 Target temple:
 - Temple: ${temple.name}, ${temple.state}
 - Official authority: ${temple.officialBody}
+
+${calendarSection}
 
 ${liveSection}
 
@@ -712,28 +824,30 @@ STRICT ACCURACY RULES:
 1. Return ONLY a single raw JSON object (no markdown fences, no commentary before or after).
 2. FRESHNESS & YEAR CHECK: ONLY use sources published in the last 3 days (${dates.minValidDate} through ${dates.today.dateStr}). STRICTLY IGNORE any article from a previous year (before ${currentYear}), even if it matches the temple name and month.
 3. SOURCE FIELDS: Always return "source_date" ("YYYY-MM-DD" of the source's publication date), "source_title" (exact headline of that source), and "source_url". If NO relevant source published within ${dates.minValidDate}..${dates.today.dateStr} exists, set "source_date": null, "source_title": null, "source_url": null, "last_count": null, "last_date": null, and "today_status": "Not published".
-4. PILGRIM COUNT ("last_count", "last_date", "count_source_type"):
+4. PILGRIM COUNT ("last_count", "last_date", "last_date_exact", "count_source_type"):
    - Prefer an official shrine-board daily darshan count dated ${dates.minValidDate} through ${dates.today.dateStr} ("count_source_type": "official").
    - If no shrine-board bulletin is available, you MAY use a specific daily pilgrim figure reported in the last 3 days by a major TV channel or national/regional newspaper (e.g., NDTV, News18, ANI, ETV Bharat, Jagran, Amar Ujala, Dainik Bhaskar, Onmanorama, Times of India — e.g., "3 lakh devotees" -> 300000, "1.5 lakh pilgrims" -> 150000) and set "count_source_type": "tv_news".
    - Do NOT use multi-day cumulative totals (like "5.05 lakh in 6 days") as a single-day count.
-   - If NO single-day figure from ${dates.minValidDate}..${dates.today.dateStr} appears in the sources, set "last_count": null, "last_date": null, "count_source_type": null. NEVER invent numbers.
-5. STRICT SOURCE ATTRIBUTION FOR "today_status" AND "tip" (write in clear English even if the source is in Hindi/Marathi/Telugu/Malayalam):
-   - Every single claim in "today_status" and "tip" MUST come directly from that dated source ("source_title" / "source_date").
-   - NEVER attribute advice or statements to a temple board (e.g., "TTD advises...", "Shrine Board recommends...", "Trust urges...") UNLESS that exact dated source explicitly says the board stated it.
-   - "tip" must be plain English, MAXIMUM 20 WORDS. If no dated source within 3 days exists, use a neutral tip without naming any temple board.
+   - "last_date" MUST be the calendar date the pilgrim count REFERS TO (NOT the article publication date). Set "last_date_exact": true ONLY if the source explicitly states which day the count refers to (e.g., "darshan on 25.12.2026: 83,002"). If the source does NOT clearly state which exact day the count refers to, set "last_date" to the source's publication date and set "last_date_exact": false.
+   - If NO single-day figure from ${dates.minValidDate}..${dates.today.dateStr} appears in the sources, set "last_count": null, "last_date": null, "last_date_exact": false, "count_source_type": null. NEVER invent numbers.
+5. STRICT PRACTICAL TIPS & ATTRIBUTION (write in clear English even if the source is in Hindi/Marathi/Telugu/Malayalam):
+   - Every single claim in "today_status" and "tip" MUST come directly from that dated source ("source_title" / "source_date") OR the Temple Calendar above.
+   - NEVER attribute advice or statements to a temple board (e.g., "TTD advises...", "Shrine Board recommends...") UNLESS that exact dated source explicitly says the board stated it.
+   - "tip" MUST be strictly practical travel/queue/booking/closure logistics (MAXIMUM 20 WORDS). STRICTLY NO general religious, devotional, or ritual advice (for example, NEVER say "Visit Hanumangarhi first" or "Offer prayers at...").
 6. CONFIDENCE RULES (strictly enforced):
    - "High" = official shrine-board daily count ("count_source_type": "official") dated today (${dates.today.dateStr}) or yesterday.
    - "Medium" = official count 2-3 days old OR major TV/news reported daily count within the last 3 days ("count_source_type": "tv_news").
    - "Low" = everything else. ANY temple with "last_count": null MUST have "confidence": "Low".
-7. TOMORROW PREDICTION & TRAVEL/HOTEL SIGNAL:
-   - Predict integer "low" and "high" ONLY when anchored to "last_count" (official or TV/news daily figure from last 3 days) or stored history. Otherwise set "low": null, "high": null.
-   - Return "travel_hotel_signal" ONLY if you have a separate, specific travel/transit/hotel article published between ${dates.minValidDate} and ${dates.today.dateStr} with its own "text", "source_title", "source_url", and "source_date".
-   - If there is NO dated travel/hotel source within 3 days, you MUST set "travel_hotel_signal": null (do NOT write filler like "No major surge reported").
+7. TOMORROW PREDICTION & CALENDAR CHECK:
+   - If the Temple Calendar above shows the temple is CLOSED tomorrow (${dates.tomorrow.dateStr}), set "low": null, "high": null, "rush_level": null, and state the closure and reopening time in "basis" and "tip".
+   - Otherwise, predict integer "low" and "high" ONLY when anchored to "last_count" (official or TV/news daily figure from last 3 days) or stored history, respecting upcoming special days and known daily caps. Otherwise set "low": null, "high": null.
+   - Return "travel_hotel_signal" ONLY if you have a separate, specific travel/transit/hotel article published between ${dates.minValidDate} and ${dates.today.dateStr} with its own "text", "source_title", "source_url", and "source_date". Otherwise set "travel_hotel_signal": null.
 
 Required JSON format:
 {
   "last_count": 83002,
   "last_date": "YYYY-MM-DD",
+  "last_date_exact": true,
   "count_source_type": "official",
   "today_status": "Factual English status drawn strictly from the dated source, or 'Not published'.",
   "source_url": "https://...",
@@ -749,10 +863,10 @@ Required JSON format:
       "source_url": "https://...",
       "source_date": "YYYY-MM-DD"
     },
-    "basis": "Short factual basis referencing only verified recent counts, history, caps, or dated sources.",
+    "basis": "Short factual basis referencing only verified recent counts, history, calendar, caps, or dated sources.",
     "confidence": "High"
   },
-  "tip": "Plain-language pilgrim tip from the dated source, max 20 words."
+  "tip": "Practical logistics tip from the dated source or calendar only, max 20 words."
 }`;
 }
 
@@ -774,8 +888,8 @@ async function generateWithRetry(ai, params, maxRetries = 2) {
   throw lastErr;
 }
 
-async function fetchTempleWithGemini(ai, temple, dates, history) {
-  const prompt = buildTemplePrompt(temple, dates, history, null);
+async function fetchTempleWithGemini(ai, temple, dates, history, calendarInfo) {
+  const prompt = buildTemplePrompt(temple, dates, history, null, calendarInfo);
 
   try {
     const response = await generateWithRetry(ai, {
@@ -793,7 +907,14 @@ async function fetchTempleWithGemini(ai, temple, dates, history) {
       const groundingUrl = extractGroundingUrl(response);
       if (groundingUrl) parsed.source_url = groundingUrl;
     }
-    return normalizeTempleResult(temple, parsed, dates.today.dateStr, [], history);
+    return normalizeTempleResult(
+      temple,
+      parsed,
+      dates.today.dateStr,
+      [],
+      history,
+      calendarInfo
+    );
   } catch (err) {
     const msg = String(err?.message ?? "");
     const isSearchQuotaError =
@@ -805,7 +926,13 @@ async function fetchTempleWithGemini(ai, temple, dates, history) {
     // Free-tier Gemini keys often restrict the paid googleSearch tool with 429.
     // Fall back to live official RSS + recent Google News RSS (strictly filtered to last 3 days IST).
     const liveContext = await fetchLiveGroundingContext(temple, dates.today.dateStr);
-    const fallbackPrompt = buildTemplePrompt(temple, dates, history, liveContext);
+    const fallbackPrompt = buildTemplePrompt(
+      temple,
+      dates,
+      history,
+      liveContext,
+      calendarInfo
+    );
     const response = await generateWithRetry(ai, {
       model: GEMINI_MODEL,
       contents: fallbackPrompt,
@@ -820,7 +947,14 @@ async function fetchTempleWithGemini(ai, temple, dates, history) {
       ...liveContext.templeUpdates,
       ...liveContext.travelHotelSignals,
     ];
-    return normalizeTempleResult(temple, parsed, dates.today.dateStr, allLiveItems, history);
+    return normalizeTempleResult(
+      temple,
+      parsed,
+      dates.today.dateStr,
+      allLiveItems,
+      history,
+      calendarInfo
+    );
   }
 }
 
@@ -839,6 +973,7 @@ async function runAiRefresh() {
   const tomorrow = getIstDateInfo(1);
   const minValidDate = getIstDateInfo(-3).dateStr;
   const sameWeekdayLastWeek = getIstDateInfo(-7).dateStr;
+  const calendarDoc = await loadCalendar();
 
   const dates = { today, tomorrow, minValidDate, sameWeekdayLastWeek };
   const results = [];
@@ -854,8 +989,14 @@ async function runAiRefresh() {
           today.dateStr,
           sameWeekdayLastWeek
         );
+        const calendarInfo = getTempleCalendarInfo(
+          calendarDoc,
+          temple.id,
+          today.dateStr,
+          tomorrow.dateStr
+        );
         try {
-          return await fetchTempleWithGemini(ai, temple, dates, history);
+          return await fetchTempleWithGemini(ai, temple, dates, history, calendarInfo);
         } catch (err) {
           const safeMsg = redactSecrets(err.message);
           warnings.push(`${temple.name}: ${safeMsg}`);
@@ -878,7 +1019,9 @@ async function runAiRefresh() {
               tip: "Check official darshan updates before traveling.",
             },
             today.dateStr,
-            []
+            [],
+            history,
+            calendarInfo
           );
         }
       })
@@ -929,9 +1072,10 @@ function renderUnauthorizedHtml() {
 </html>`;
 }
 
-function renderAdminHtml(draft, latest, token) {
+function renderAdminHtml(draft, latest, token, calendarDoc = null) {
   const hasDraft = Boolean(draft && Array.isArray(draft.temples));
   const todayStr = getIstDateInfo(0).dateStr;
+  const tomorrowStr = getIstDateInfo(1).dateStr;
   const isAlreadyPublished =
     hasDraft &&
     latest &&
@@ -954,6 +1098,21 @@ function renderAdminHtml(draft, latest, token) {
             t.last_date && !isWithinLast3Days(t.last_date, todayStr)
           );
 
+          const calInfo = getTempleCalendarInfo(
+            calendarDoc,
+            t.id,
+            todayStr,
+            tomorrowStr
+          );
+          const capExceeded = Boolean(
+            t.cap_warning ||
+              (typeof t.last_count === "number" &&
+                typeof calInfo.dailyCap === "number" &&
+                t.last_count > calInfo.dailyCap)
+          );
+          const capLimit = t.cap_warning?.daily_cap || calInfo.dailyCap || null;
+          const capLabel = t.cap_warning?.cap_label || calInfo.capLabel || null;
+
           const rawSignal = t.tomorrow_prediction?.travel_hotel_signal;
           const hasDatedSignal = Boolean(
             rawSignal &&
@@ -966,31 +1125,41 @@ function renderAdminHtml(draft, latest, token) {
             hasDatedSignal && !isWithinLast3Days(rawSignal.source_date, todayStr)
           );
 
-          const cardStale =
-            sourceIsOlderThan3Days || lastDateOlderThan3Days || signalIsStale;
+          const cardAlert =
+            sourceIsOlderThan3Days ||
+            lastDateOlderThan3Days ||
+            signalIsStale ||
+            capExceeded;
 
+          const datePrefix = t.last_date_exact === false ? "reported on" : "on";
           const lastReported =
             typeof t.last_count === "number"
               ? `${formatIndianNumber(t.last_count)}${
                   t.last_date
-                    ? ` <span class="${lastDateOlderThan3Days ? "stale-inline" : "metric-date"}">(${escapeHtml(
+                    ? ` <span class="${lastDateOlderThan3Days ? "stale-inline" : "metric-date"}">(${datePrefix} ${escapeHtml(
                         t.last_date
                       )}${lastDateOlderThan3Days ? " — >3 days old" : ""})</span>`
                     : ""
                 }`
               : `<span class="not-published">Not published</span>`;
 
+          const isClosedTomorrow = Boolean(t.tomorrow_prediction?.is_closed);
           const hasRange =
+            !isClosedTomorrow &&
             typeof t.tomorrow_prediction?.low === "number" &&
             typeof t.tomorrow_prediction?.high === "number";
           const rushLevel = t.tomorrow_prediction?.rush_level;
-          const predRange = hasRange
-            ? `${formatIndianNumber(t.tomorrow_prediction.low)} – ${formatIndianNumber(
-                t.tomorrow_prediction.high
-              )}${rushLevel ? ` (${escapeHtml(rushLevel)})` : ""}`
-            : rushLevel
-              ? `${escapeHtml(rushLevel === "Suspended" ? "Yatra Suspended" : `${rushLevel} Rush`)}`
-              : `<span class="not-published">Unavailable</span>`;
+          const predRange = isClosedTomorrow
+            ? `<span class="closed-notice">${escapeHtml(
+                t.tomorrow_prediction?.closed_notice || "Closed"
+              )}</span>`
+            : hasRange
+              ? `${formatIndianNumber(t.tomorrow_prediction.low)} – ${formatIndianNumber(
+                  t.tomorrow_prediction.high
+                )}${rushLevel ? ` (${escapeHtml(rushLevel)})` : ""}`
+              : rushLevel
+                ? `${escapeHtml(rushLevel === "Suspended" ? "Yatra Suspended" : `${rushLevel} Rush`)}`
+                : `<span class="not-published">Unavailable</span>`;
 
           const travelSignalHtml = hasDatedSignal
             ? `<p class="signal-text ${signalIsStale ? "stale-box" : ""}">
@@ -1019,6 +1188,15 @@ function renderAdminHtml(draft, latest, token) {
                 )}</span>`;
           }
 
+          const capBadgeHtml =
+            capExceeded && capLimit
+              ? `<span class="source-date-pill source-date-stale">EXCEEDS DAILY CAP: ${formatIndianNumber(
+                  t.last_count
+                )} &gt; ${formatIndianNumber(capLimit)}${
+                  capLabel ? ` (${escapeHtml(capLabel)})` : ""
+                } — Check before Approve</span>`
+              : "";
+
           const sourceHtml = t.source_url
             ? `<a href="${escapeHtml(t.source_url)}" target="_blank" rel="noopener noreferrer" class="source-link">${escapeHtml(
                 t.source_title || "Source"
@@ -1026,7 +1204,7 @@ function renderAdminHtml(draft, latest, token) {
             : `<span class="muted">No source link</span>`;
 
           return `
-            <article class="temple-card ${cardStale ? "card-stale" : ""}">
+            <article class="temple-card ${cardAlert ? "card-stale" : ""}">
               <div class="card-header">
                 <div>
                   <h2>${escapeHtml(t.name)}</h2>
@@ -1036,6 +1214,7 @@ function renderAdminHtml(draft, latest, token) {
               </div>
               <div class="admin-source-bar">
                 ${sourceDateBadgeHtml}
+                ${capBadgeHtml}
               </div>
               <div class="metric-row">
                 <span class="metric-label">Last reported</span>
@@ -1271,11 +1450,12 @@ app.get("/admin", async (req, res) => {
   }
 
   try {
-    const [draft, latest] = await Promise.all([
+    const [draft, latest, calendarDoc] = await Promise.all([
       readJsonWithFallback(DRAFT_PATH, path.join(__dirname, "draft.json")),
       readJsonWithFallback(LATEST_PATH, path.join(__dirname, "latest.json")),
+      loadCalendar(),
     ]);
-    return res.send(renderAdminHtml(draft, latest, token));
+    return res.send(renderAdminHtml(draft, latest, token, calendarDoc));
   } catch (err) {
     console.error("Admin render failed:", redactSecrets(err.message));
     return res.status(500).send("Unable to load draft data.");

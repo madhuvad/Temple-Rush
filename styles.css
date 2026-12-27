@@ -309,6 +309,10 @@ body {
   color: var(--gold-bright) !important;
 }
 
+.closed-notice {
+  color: #fca5a5 !important;
+}
+
 .signal-text {
   margin: 0 0 6px !important;
   font-size: 0.84rem !important;

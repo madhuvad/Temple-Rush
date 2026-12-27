@@ -1,0 +1,107 @@
+{
+  "notes": "Edit this file to add known temple closures, special festival days, and official daily crowd caps. Dates use YYYY-MM-DD (Asia/Kolkata).",
+  "temples": {
+    "sabarimala": {
+      "daily_cap": 90000,
+      "cap_label": "70,000 Virtual-Q + 20,000 spot booking",
+      "closures": [
+        {
+          "reason": "Closed after Mandala Pooja (27 Dec night) until Makaravilakku reopening",
+          "closed_from": "2026-12-28",
+          "closed_to": "2026-12-29",
+          "reopens": "30 Dec, 5:00 PM",
+          "tip": "Closed after Mandala Pooja on 27 Dec night; plan travel after reopening on 30 Dec at 5:00 PM."
+        }
+      ],
+      "special_days": [
+        {
+          "date": "2026-12-27",
+          "name": "Mandala Pooja (temple closes at night until 30 Dec 5:00 PM)"
+        },
+        {
+          "date": "2026-12-30",
+          "name": "Reopens at 5:00 PM for Makaravilakku season"
+        },
+        {
+          "date": "2027-01-14",
+          "name": "Makaravilakku"
+        }
+      ]
+    },
+    "tirumala": {
+      "daily_cap": null,
+      "cap_label": null,
+      "closures": [],
+      "special_days": [
+        {
+          "date": "2026-12-27",
+          "name": "Vaikunta Dwara Darshan peak window (VIP break darshan cancelled Dec 27-29)"
+        },
+        {
+          "date": "2026-12-28",
+          "name": "Vaikunta Dwara Darshan peak window (VIP break darshan cancelled Dec 27-29)"
+        },
+        {
+          "date": "2026-12-29",
+          "name": "Vaikunta Dwara Darshan peak window (VIP break darshan cancelled Dec 27-29)"
+        }
+      ]
+    },
+    "vaishno-devi": {
+      "daily_cap": null,
+      "cap_label": null,
+      "closures": [],
+      "special_days": [
+        {
+          "date": "2027-01-01",
+          "name": "New Year's Day peak yatra"
+        }
+      ]
+    },
+    "kashi-vishwanath": {
+      "daily_cap": null,
+      "cap_label": null,
+      "closures": [],
+      "special_days": [
+        {
+          "date": "2026-12-31",
+          "name": "New Year's Eve crowd surge"
+        },
+        {
+          "date": "2027-01-01",
+          "name": "New Year's Day crowd surge"
+        }
+      ]
+    },
+    "shirdi-sai-baba": {
+      "daily_cap": null,
+      "cap_label": null,
+      "closures": [],
+      "special_days": [
+        {
+          "date": "2026-12-31",
+          "name": "New Year's Eve (Samadhi Mandir open all night)"
+        },
+        {
+          "date": "2027-01-01",
+          "name": "New Year's Day peak crowd"
+        }
+      ]
+    },
+    "ram-mandir": {
+      "daily_cap": null,
+      "cap_label": null,
+      "closures": [],
+      "special_days": [
+        {
+          "date": "2026-12-31",
+          "name": "New Year's Eve rush"
+        },
+        {
+          "date": "2027-01-01",
+          "name": "New Year's Day rush"
+        }
+      ]
+    }
+  }
+}

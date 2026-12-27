@@ -98,7 +98,10 @@ function renderTempleCard(temple) {
     lastValue.appendChild(document.createTextNode(formattedCount));
     const dateLabel = formatDateLabel(temple.last_date);
     if (dateLabel) {
-      lastValue.appendChild(createElement("span", "metric-date", `on ${dateLabel}`));
+      const prefix = temple.last_date_exact === false ? "reported on" : "on";
+      lastValue.appendChild(
+        createElement("span", "metric-date", `${prefix} ${dateLabel}`)
+      );
     }
     if (temple.count_source_type === "tv_news") {
       lastValue.appendChild(
@@ -132,11 +135,14 @@ function renderTempleCard(temple) {
   predHead.appendChild(createElement("span", "estimate-tag", "estimate, not official"));
   predBlock.appendChild(predHead);
 
+  const isClosedTomorrow = Boolean(temple?.tomorrow_prediction?.is_closed);
   const lowStr = formatIndianNumber(temple?.tomorrow_prediction?.low);
   const highStr = formatIndianNumber(temple?.tomorrow_prediction?.high);
   const rushLevel = temple?.tomorrow_prediction?.rush_level;
   let rangeText = "Estimate unavailable";
-  if (lowStr !== null && highStr !== null) {
+  if (isClosedTomorrow) {
+    rangeText = temple?.tomorrow_prediction?.closed_notice || "Closed";
+  } else if (lowStr !== null && highStr !== null) {
     rangeText = rushLevel
       ? `${lowStr} – ${highStr} (${rushLevel})`
       : `${lowStr} – ${highStr}`;
@@ -144,7 +150,13 @@ function renderTempleCard(temple) {
     rangeText =
       rushLevel === "Suspended" ? "Yatra Suspended" : `${rushLevel} Rush`;
   }
-  predBlock.appendChild(createElement("p", "prediction-range", rangeText));
+  predBlock.appendChild(
+    createElement(
+      "p",
+      isClosedTomorrow ? "prediction-range closed-notice" : "prediction-range",
+      rangeText
+    )
+  );
 
   const rawSig = temple?.tomorrow_prediction?.travel_hotel_signal;
   if (

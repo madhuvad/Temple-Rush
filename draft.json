@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-27T00:41:58.134Z",
+  "generated_at": "2026-12-27T01:01:27.640Z",
   "report_date": "2026-12-27",
   "tomorrow_date": "2026-12-28",
   "tomorrow_weekday": "Monday",
   "model": "gemini-3.5-flash-lite",
   "is_sample": false,
-  "summary": "Tomorrow (Monday), Kashi Vishwanath is expected to be the busiest temple at an estimated 2,80,000–3,50,000 pilgrims (estimate, not official).",
+  "summary": "Tomorrow (Monday), Kashi Vishwanath is expected to be the busiest temple at an estimated 2,50,000–3,20,000 pilgrims (estimate, not official). Sabarimala is closed — reopens 30 Dec, 5:00 PM.",
   "temples": [
     {
       "id": "tirumala",
@@ -13,26 +13,30 @@
       "state": "Andhra Pradesh",
       "last_count": 83002,
       "last_date": "2026-12-25",
+      "last_date_exact": true,
       "count_source_type": "official",
+      "cap_warning": null,
       "today_status": "Vaikunta Dwara Darshan is ongoing with an unprecedented 48-hour wait time; outside queue line is adding at Gate No. 67, Silathoranam, and VIP break darshan is cancelled for December 27-29.",
       "source_url": "https://news.tirumala.org/total-pilgrims-who-had-darshan-on-25-12-2026-83002/",
       "source_title": "Total pilgrims who had darshan on 25.12.2026: 83,002",
       "source_date": "2026-12-26",
       "source_stale": false,
       "tomorrow_prediction": {
+        "is_closed": false,
+        "closed_notice": null,
         "low": 75000,
         "high": 85000,
         "rush_level": "High",
         "travel_hotel_signal": {
-          "text": "Tirupati sees 1.7 lakh pilgrims; TTD shuts Vaikuntam queue entry, advises postponing visits.",
+          "text": "Tirupati saw 1.7 lakh pilgrims with TTD shutting Vaikuntam queue entry and advising postponing visits amid traffic management tightening.",
           "source_title": "Tirupati sees 1.7 lakh pilgrims; TTD shuts Vaikuntam queue entry, advises postponing visits - The New Indian Express",
-          "source_url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxQWjhMZFZURkpyUVJ6UUZTblVLM1UtQ3hRaVdxOG5yNDJ6SEw0T0NfTGh5VWlQQmhPWXVPZjZpS1lURDQzWDY0SjdlRUU4UndxNmVfdm5vSTJJNmhLRUhxOGo4aVJzc0Z5TW9YdUY4OHBvWFJyclR3a2h4NUxLMWZCTzllU2RqaEhyUk40UF9oQnptR0Y3VWNTdXduTFVfM2dZa05yZDFNb0JsdVJLY3JpSUZfbEUwM3hTRTlCX1NnOGtobndRRWs4WWctdDBKaWMxVk1HcDMxSjcyd3VjX3RzNjdab2k4UDgteXRr0gH4AUFVX3lxTE5BbzBLV3NhRElVM2FJWFN3ZHVOdi1EaVVNZXhMdEVCYzRHaEZ3dU4xTXNHcFdVVzVBZm5lcy1hQ0FfTlB1NTVRQmc0dHIxRmRHYTk4NUhlb1NXTTVpeUVxdlBzcjZsdmNjTG9zcG1SMzZOSUdGTmMzLTZpV3ltVFQtN09oYlpodW9La0plLUd3d3Z3NU4xYWRlVTFQdndNRzlOV0pfZVNRdTdUV0tuRmRTM29GRGQzODZpc3RpRzhQR21uSkpmajE0cHdaV0g4bnhIc1RseHR6SXZFMklEcTJjQzhoU3RnOVFTTl9HazdpWWt1blIzcXE5?oc=5",
+          "source_url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxQWjhMZFZURkpyUVJ6UUZTblVLM1UtQ3hRaVdxOG5yNDJ6SEw0T0NfTGh5VWlQQmhPWXVPZjZpS1lURDQzWDY0SjdlRUU4UndxNmVfdm5vSTJJNmhLRUhxOGo4aVJzc0Z5TW9YdUY4OHBvWFJyclR3a2h4NUxLMWZCTzllU2RqaEhyUk40UF9oQnptR0Y3VWNTdXduTFVfM2dZa05yZDFNb0JsdVJLY3JpSUZfbEUwM3hTRTlCX1NnOGtobndRRWs4WWctdDBKaWMxVk1HcDMxSjcyd3VjX3RzNjdab2k4UDgteXRr0gH4AUFVX3lxTE5BbzBLV3NhRElVM2FJWFN3ZHVOdi1EaVVNZXhMdEVCYzRHaEZ3dU4xTXNHcFdVVzVBZm5lcy1hQ0FfTlB1NTVRQmc0dHIxRmRHYTk4NUhlb1NXTTVpeUVxdlBzcjZsdmNjTG9zcG1SMzZOSUdGTmMzLTZpV3ltVFQtN09oYlpodW9La0plLUd3d3Z3NU4xYWRlVTFQdndNRzlOV0pfZVNRdTdUV0tuRmRTM29GRGQzODZpc3RpRzhQR21uSkpmajE0cHdaV0g4bnhIc1RseHR6SXZFMklEcTJjQzhoU3RnOVFTTl9HazdpWWt1blIzcXE5",
           "source_date": "2026-12-26"
         },
-        "basis": "Based on recent official daily darshan figures around 83,000 and ongoing massive year-end rush with 48-hour wait times.",
+        "basis": "Based on the official darshan count of 83,002 on December 25, ongoing Vaikunta Dwara Darshan peak window with a 48-hour wait time, and heavy year-end pilgrim rush.",
         "confidence": "Medium"
       },
-      "tip": "Expect 48-hour wait times; families are urged to postpone visits due to heavy year-end rush."
+      "tip": "Expect 48-hour waiting times, utilize Gate No. 67 queue, and consider postponing visits."
     },
     {
       "id": "sabarimala",
@@ -40,26 +44,34 @@
       "state": "Kerala",
       "last_count": 150000,
       "last_date": "2026-12-25",
+      "last_date_exact": false,
       "count_source_type": "tv_news",
-      "today_status": "Sabarimala has dropped spot booking as pilgrim rush overwhelms the shrine, with Virtual Queue passes becoming mandatory.",
-      "source_url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxPOWV5cHJWMXpJNEhuT0trVHM5X3NfUXZOQjM5TjVpdnMxQVFWSW84a0Rqby1wQ1BNUFAwTFNiTEpqcmtpRjBlR2Y1SzJCVVBubDRwaXNSdjVFUXNIQ1NsemZ0djczRnBNY3ZKUE11azZIWTZXRHJXeE40dktweXpaa3lCNlJYS1lSOXREUTNzLWE0Um1LLTBLZlZn?oc=5",
-      "source_title": "Sabarimala drops spot booking as pilgrim rush overwhelms shrine - Daily Voice Of Asia",
-      "source_date": "2026-12-27",
+      "cap_warning": {
+        "count": 150000,
+        "daily_cap": 90000,
+        "cap_label": "70,000 Virtual-Q + 20,000 spot booking"
+      },
+      "today_status": "Sabarimala pilgrim rush crosses 1.5 lakh, catching the government off guard and prompting High Court intervention, with police enforcing new virtual queue rules after dropping spot bookings.",
+      "source_url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOMXAyOVF1SHhIc0RZWldTLVBLUXdid2JBSzdCOU5IS0NDdFdiZThsSlY4eV9JRy1MZ3JReDRXM2NEWWQteGliSUFhWWtvREJGeHF3QTdnV1J6dE9NaGo3YnFTcVVpcXA4cDBzbUotVFAyWmptb2VSLXpPM3JVNGdLdHp6eHF6RXhEbXFrNkpXa0syc2ZvT1Zud0tBZlY2VFFfY0RPcTRNRENhMVJDYVE?oc=5",
+      "source_title": "Video | Sabarimala Crowd Chaos: Pilgrim Rush Crosses 1.5 Lakh, Government Under Fire - NDTV",
+      "source_date": "2026-12-25",
       "source_stale": false,
       "tomorrow_prediction": {
-        "low": 130000,
-        "high": 160000,
-        "rush_level": "High",
+        "is_closed": true,
+        "closed_notice": "Closed — reopens 30 Dec, 5:00 PM",
+        "low": null,
+        "high": null,
+        "rush_level": null,
         "travel_hotel_signal": {
-          "text": "Tension and transport chaos occurred in Erumeli after KSRTC bus services to Pamba were suspended, while Pampa-Nilakkal services were expanded.",
+          "text": "Tension reported in Erumeli after KSRTC bus services to Pamba were suspended, though services were later expanded elsewhere.",
           "source_title": "Sabarimala: Tension Between Pilgrims and Police in Erumeli After KSRTC Bus Services to Pamba Suspended - Deshabhimani",
           "source_url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxNWm1zNjk5WEtpS25meUxTOTh6N3A3cjZlYWVOcU9pbDNTXzJZck05bzF1NWZNNkRQT29kcVdyY1J5ckpTNU1ZZ2xmU0Z6RGc0cTRFYkZNWG1GX05EanJ2WmlSZWVFRmQ5QWdEX0w4Ti1nSDJUMkJEWm5saHNmMk1xTnVKem9hcFNRbXo1ekNxaFJuU3o1amxHVkZ1WnZLN0F4OEtXc0hRSVJqdGo4YzlfUGZNSEFva20wSWpsbFNFQkRZZ2ZDeGlLc1IySHNHTmp4bEowUGNma3lTNlU?oc=5",
           "source_date": "2026-12-24"
         },
-        "basis": "Based on recent TV news reporting pilgrim numbers crossing 1.5 lakh and continued heavy rush with spot bookings completely stopped.",
+        "basis": "Closed after Mandala Pooja (27 Dec night) until Makaravilakku reopening",
         "confidence": "Medium"
       },
-      "tip": "Ensure you book via the virtual queue as spot booking has been completely stopped due to heavy rush."
+      "tip": "Closed after Mandala Pooja on 27 Dec night; plan travel after reopening on 30 Dec at 5:00 PM."
     },
     {
       "id": "vaishno-devi",
@@ -67,26 +79,30 @@
       "state": "Jammu & Kashmir",
       "last_count": null,
       "last_date": null,
+      "last_date_exact": false,
       "count_source_type": null,
-      "today_status": "Mata Vaishno Devi Yatra has been temporarily suspended till further orders due to heavy rain and snowfall, and fresh registrations are halted.",
-      "source_url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxQM2RlR0tmVXBCa0tmbGR6OVpmYnN3TWd5SzVpN0VBMW9Wb3BINTB1d0EyRUhJYlREbUdxZ0N2N3M1R1ZsZFh4dDhNTFdjZkh1RmhxM3ZTX1I4T1F0dG94c0Q3dVJESzdCY21pa18yYlFfT0F4U2hmVi00MkV6S3ZiRjF6SFc1VGdLVjlMbkYwTThPdGloU2lzeFR6X3RzaTVFVXlaRzFRQlIwUVhvQVI0M2R4N3FMdU5tRWdRSzlWTmxyWmJsZkZkZUhTUW1ZTy1LUzE1Tkp3Tm5pMG1POVJEWGRqU0Q0UdIB6wFBVV95cUxOLTNUUnRiZ3JsT1NqS2FFTE9jOVdoMUFxYWpMSkxaNUNZTlJpM0R1MXpHYm5pdmxJNndwSzR1UVlyYmVvYnpCNC1KQXF3bW8wOVVTNjdWZ0JVUVdGTXJpWmw5NVRhZVE4ZE40U29WWnE3VWJHQm5uOFRGbkRMVnFseTFoeWtYN2lEZ0l6OHNXcEI5MG1HRloxUzg3UzcxMTNJelR6N3RsNXZ2aDI3MXRna2xLZ21xS0pQVTNaZHdwblk0X3JpM1lLWFd2cDRtRWFncTRmWDZ1bGI2bkJTRE9UZjlTV2R3U2kwdEpF?oc=5",
-      "source_title": "Mata Vaishno Devi Yatra Suspended Till Further Orders Amid Heavy Rain, Fresh Registrations Halted - News18",
+      "cap_warning": null,
+      "today_status": "Mata Vaishno Devi Yatra registration has been temporarily suspended due to bad weather, heavy rain, and snowfall, while railways operate special trains to evacuate stranded passengers.",
+      "source_url": "https://news.google.com/rss/articles/CBMilgJBVV95cUxNMWxQVlBQd3VmTGNMaVZZcEtFc2ZsWlBNREw3SWpYdXFHMEZRWTZ5OHFVOHlEc3pUczB5bXFCdmluaTItZHFOTXdMc3JXWG52NzlCcGFQTjByNzRFWmt1Zno0ZWlGS09lay1nb0tVWkpFM3FudVM1a1ZkYllLdFdOU01sem53RHNNX2pRTnFQMGtmakRhVVRNd0Q4QmZKMFJERzhZSjJ5MjFKcm5DdC1oaDRzR3pteVhBeFoxT3VnQ0dnWUIyREZIcEhWTUsxTlB5SzJMQ3I1dUFjeU8zUDk2Yl94VjJ4QlE1ZmRmSDRKcG05TmRqZXRlWWFoMFowNlBBTWhjTkRwRjh5TkpjWThORmkzNWgyQQ?oc=5",
+      "source_title": "Mata Vaishno Devi Yatra registration suspended amid bad weather; railways run special train to evacuate stranded passengers - ANI News",
       "source_date": "2026-12-26",
       "source_stale": false,
       "tomorrow_prediction": {
+        "is_closed": false,
+        "closed_notice": null,
         "low": null,
         "high": null,
-        "rush_level": "Low",
+        "rush_level": null,
         "travel_hotel_signal": {
-          "text": "Northern Railway operated special trains from Srinagar to Katra to evacuate stranded passengers amid bad weather and highway disruption.",
+          "text": "Northern Railway runs special trains between Srinagar and Katra to evacuate stranded passengers amid highway disruption and bad weather.",
           "source_title": "Railways Operate Special Train From Srinagar To Katra As Highway Disruption, Bad Weather Hit Travel - Daily Excelsior",
           "source_url": "https://news.google.com/rss/articles/CBMizwFBVV95cUxQNnRsRkE3bnFycGl3UVd2Rms3Z3BfWkMtRndGLUVKWGUwSWpCY09NSTNKVmI3TUJFTlU4alRnUlI5SFBOWTY4YUVxczJfTmlvZHFVN0pxRUlKYUk2MFZYZ2dUS1V6YjRaTHRqcVhiS3NzZkNmVlNoWDBjYnlITmVqRXQyaGdmQlF5LS1aTHZZT0dOclI5WWpkZ3ZFamhSMHZzSnZKV2dGYnBoOURiNkJwclE1U3d6djdpTzVlWG5OQzB5ZDVXQ2xYbjE5MkFFblHSAdMBQVVfeXFMTl8yU0c2alBNMEp5Rm5Sbk92RGJ6SEZ6NmY2YnNqanBtVWxkcUtZV19idGoxd1RlSTZtZk81REtmOFZfQ3ltem5tUEhzYXZOZE5oR1pGY1RnYS1lSmNtWXVFQkFpbDFCUFJnSUZPT3NzQWVzZXJxZVpMbjVzUTdGSXUxdkR1VHdHdzlHSjY1TDFqYlpxeEsxNE9SYjNycHlvVDE1XzJEQkpNU25OY3A0WmI5dGxzZzQ2U2RjRExRTmdaNTh6VHg2TWZHdjd1bzFIOXNuaw?oc=5",
           "source_date": "2026-12-26"
         },
-        "basis": "Yatra remains suspended due to inclement weather and heavy rain/snowfall as of recent reports.",
+        "basis": "Yatra registration is suspended due to bad weather and highway disruption, leaving future pilgrim counts unconfirmed.",
         "confidence": "Low"
       },
-      "tip": "Avoid travel to Katra until official yatra suspension is lifted."
+      "tip": "Check yatra status and registration updates before traveling, as operations are currently suspended."
     },
     {
       "id": "kashi-vishwanath",
@@ -94,26 +110,25 @@
       "state": "Uttar Pradesh",
       "last_count": 300000,
       "last_date": "2026-12-27",
+      "last_date_exact": true,
       "count_source_type": "tv_news",
+      "cap_warning": null,
       "today_status": "Over three lakh devotees had darshan at Kashi Vishwanath Dham amidst long queues extending up to two kilometers.",
       "source_url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxOcWJHU0JjNnRWaTVra2YxSXJPZmJzT1RNc2tUc1haRjdKMWlfYm8wQjJPbHFFVmM1ZTJfQ0FDdUs3d1dPb1U3WlBQNUt5S3pyTi1nQkNXQXptZm0zU3g0NzcxaTcweUNXTVRCUUNSNEpiSlJrQTJmemRINm1xRU42VFctMmMtdVJNdnBBVXFRMjVqWTY1dlhoaV9RWFZNSGVxUWlKMzRJc2w4STUxdVhlVm5DVFBBeVdSRlhuNnJYTDN4NHc?oc=5",
       "source_title": "काशी विश्वनाथ धाम में आस्था का सैलाब, तीन लाख से ज्यादा भक्तों ने किए दर्शन; दो किलोमीटर तक लंबी कतारें - Jagran",
       "source_date": "2026-12-27",
       "source_stale": false,
       "tomorrow_prediction": {
-        "low": 280000,
-        "high": 350000,
+        "is_closed": false,
+        "closed_notice": null,
+        "low": 250000,
+        "high": 320000,
         "rush_level": "High",
-        "travel_hotel_signal": {
-          "text": "The police commissioner inspected the temple and ghat areas as crowds surged, and no-vehicle zones provided relief from traffic jams.",
-          "source_title": "काशी विश्वनाथ मंदिर क्षेत्र में नो व्हीकल जोन से मिली जाम से राहत, पैदल श्रद्धालुओं की उमड़ी भीड़ - Amar Ujala",
-          "source_url": "https://news.google.com/rss/articles/CBMioAJBVV95cUxQMGdvdXBaODBWYkx2RFNERktwV05UUE1xR0VUZ1lfcW91MWFoRDZWcWpnVHUxRFZBTjJEWnlXNGlfcWdITEdPTjVHeGI1NU1Ib1Z6OVUzTDV6NHI4bVpEUnVLX29ZMVMwWC1Fb0NaZTBiV1V3amNTTWpuV3NWcS1JcndqWWFtWk9iYWZwOEtmNjV1TW9DUl9OWlhKb1J1RVRrd0gwdm53OWhkSjk5WTBBR0Z2VFRNQkVjZ1BYdWhaUHlzNlhLNG9WRVNDUXY3Ykd0RHRxbTNVbjNwa3lMRmQ3bUdjS2hnYWplbHpMRzVHOThXaXY4VVFvTTJsd0EzeVRpMVAzUEdsbXNLcU9YbDZVeUUyejVXWkQ0UnBDY3UtVVXSAaYCQVVfeXFMUDQ4aUFlcTI0VW5ycC1vUGhsQlR6OXdjd0ZwOFJsV3NqY241VmVkQ1FGT25FcGVGbFlrSmhHTWNWMnFhSnAwMHFFVHZxY01SQkxWcXE4MGhDY0FBcmlDUnlWNVhQXzI3WVFZQldmeGdNaTRwdnBWdGs3NWQxRXFfbTN4XzlfOFpENW04VHRGWDFQZm1rN005Z2Z0ZzRWM20yWVVJTEk5UzJnUXJ1bXMwODg0STJUcUVrMEVtc0MxOEhzYkZPZkpwNlVTNDBiSjA4d0tFQ2pGNkFWT0FFWGhyR2lSTzBLaWJ2eUdKRXMwUlVDa2J6T1BtZDZ1SHpORERjdWl5dkVZSU5KRnl1YTZUSm5zM2dicHBIck8wamFMMHlMX0hBVmRn",
-          "source_date": "2026-12-26"
-        },
-        "basis": "Anchored to the recent verified daily count of over 300,000 devotees visiting the temple.",
+        "travel_hotel_signal": null,
+        "basis": "Based on the recent surge with over 3 lakh devotees on December 27 and fully booked Sugam Darshan slots for the year-end crowd.",
         "confidence": "Medium"
       },
-      "tip": "Expect long queues and prepare for heavy pedestrian crowds around the temple premises."
+      "tip": "Sugam Darshan slots are full. Sparkle touch darshan is closed; proceed by Argala with parking-to-temple walking."
     },
     {
       "id": "shirdi-sai-baba",
@@ -121,21 +136,25 @@
       "state": "Maharashtra",
       "last_count": null,
       "last_date": null,
+      "last_date_exact": false,
       "count_source_type": null,
-      "today_status": "Heavy devotee rush in Shirdi due to Christmas and New Year, with pilgrim flow expected to continue for the next 10 days; Samadhi temple will remain open all night on December 31.",
-      "source_url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxOeGNGS2VCWnpCbVFrMURnTkt2SE0xUWR6T1daanB3dzFBNjBXaUtSYjdOblFlOGhmR0VOc3gyRmU4NHQ5cUdPVWtOR0VmaklXcHExOUFvQ0lXMUlTYUVwUWp1WGpISDJtNFVVV0ZHcndFMHNRSGFjMjBIWThlRVRpSjFfb19PZkNJRDFQWUl3b0FnZlE4NEdsZXFPa3loa1lYQXpaUVk0cng3b1lEXzFkd3NpZW1FUU1EemfSAb8BQVVfeXFMUEY2OUpuRUppZDZYYzFCbUtUMmVNNXRDRWtFZGRYeld6dFpCcVdvTGZPcW5fVUk2WGRVVmlnRzI2dGpGYTVyT3JEd2NQb2lkYlNILXYycFVGUE9ULW83TTJHVTQxYUI0bnJ6WXQwa3lzMXMtUUt5WEVCTFQ5OVFiVmUtcktlMlF4Njc3WF8wQmRrem93U0RGV1lmME9acURTbExCaVlpNzQ4aW5vRmY0a1h4M2tEdjZWYjhYUTRyb2c?oc=5",
-      "source_title": "नाताळ अन् नववर्षाच्या पार्श्वभूमीवर शिर्डीत साईभक्तांची अलोट गर्दी; पुढील 10 दिवस भाविकांचा ओघ कायम राहण्याची शक्यता - ETV Bharat",
-      "source_date": "2026-12-25",
+      "cap_warning": null,
+      "today_status": "Not published",
+      "source_url": null,
+      "source_title": null,
+      "source_date": null,
       "source_stale": false,
       "tomorrow_prediction": {
+        "is_closed": false,
+        "closed_notice": null,
         "low": null,
         "high": null,
-        "rush_level": "High",
+        "rush_level": null,
         "travel_hotel_signal": null,
-        "basis": "Expected heavy seasonal rush for New Year celebrations with temples remaining open all night.",
+        "basis": "No official source published within the last 3 days.",
         "confidence": "Low"
       },
-      "tip": "Expect heavy crowds and plan for extended waiting times during the New Year period."
+      "tip": "Check official temple channels before planning your visit."
     },
     {
       "id": "ram-mandir",
@@ -143,26 +162,30 @@
       "state": "Uttar Pradesh",
       "last_count": null,
       "last_date": null,
+      "last_date_exact": false,
       "count_source_type": null,
+      "cap_warning": null,
       "today_status": "Heavy devotee crowds have gathered in Ayodhya before the New Year, with hotels and restaurants fully booked, and Sugam Darshan passes booked full until January 5 and aarti passes until January 8.",
       "source_url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNTUQzUG5fQzBUZWptd19sa2pyMFJmeEg4a0tvQk1Ba0ZldVljNzF4alRybzI5ZS1fSVFmc0N5cFk1WVdJMzFhVWhHenR5VEs0UFBEZUthMFlnYjFJMy1VN3pXYUlHOVlzSFJQOTB6SnVRU0Z0bFJYVEl1NUhiUXVMa1hobm0wUFhkZXpiUWFRcmZmZlhMLVlfdE0xakVXcDhGWEhUYjQ3ZVNSNW1ManR6a2dDcWVSUnl4?oc=5",
       "source_title": "अयोध्या राम मंदिर में श्रद्धालुओं की भारी भीड़, पांच जनवरी तक सुगम दर्शन और आठ तक आरती पास फुल - Jagran",
       "source_date": "2026-12-25",
       "source_stale": false,
       "tomorrow_prediction": {
+        "is_closed": false,
+        "closed_notice": null,
         "low": null,
         "high": null,
         "rush_level": "High",
         "travel_hotel_signal": {
-          "text": "Ahead of the New Year, crowds have surged for Ramlalla darshan, and hotels and restaurants are fully booked.",
+          "text": "Devotees are flocking to Ayodhya ahead of the New Year, leading to fully booked hotels and restaurants.",
           "source_title": "अयोध्या में नए साल से पहले रामलला के दर्शन के लिए उमड़ा जनसैलाब, होटल-रेस्टोरेंट फुल, 31 दिसंबर और 1 जनवरी ... - News18 Hindi",
           "source_url": "https://news.google.com/rss/articles/CBMiiAJBVV95cUxPUVd2ZVVnNmVOQnpWb3NJcW5aZkJjaU55ZGxXRi0tQm5HVGFrbllaWHB6YUZrY2U2bkpBLXNPdzBiS25mRW11T1gzVE5yYzV4Q3d1TF9pRnNpVzNkNkRPR3gtMnU4a3QxYURsZTFJM3IwcWVMZzZSYWtUQWRPS2RsSnRNdnF0NHdQWjB4UmVNcDAwX3lKNnEyalZwam1mNFJKR0dkMnp6WmJNS1pGNTNHajBMRU1pZW80R3FoOXVxSEtqQkNLMFF0ZTZ2N1BoNld1RU03NVF3REdySEtrQVBLdk96UktvUjZ4TWR3ekZGS1RYOFpVTkw0cjJYWE1DZDc0cmlpd05qVlfSAYgCQVVfeXFMT1FXdmVVZzZlTkJ6Vm9zSXFuWmZCY2lOeWRsV0YtLUJuR1Rha25ZWlhwemFGa2NlNm5KQS1zT3cwYktuZkVtdU9YM1ROcmM1eEN3dUxfaUZzaVczZDZET0d4LTJ1OGt0MWFEbGUxSTNyMHFlTGc2UmFrVEFkT0tkbEp0TXZxdDR3UFoweFJlTXAwMF95SjZxMmpWcGptZjRSSkdHZDJ6elpiTUtaRjUzR2owTEVNaWVvNEdxaDl1cUhLakJDSzBRdGU2djNQaDZXdUVNNzVRd0RHckhLa0FQS3ZPelJLb1I2eE1kd3pGRktUWDhaVU5MNHIyWFhNQ2Q3NHJpaXdOalZX?oc=5",
           "source_date": "2026-12-26"
         },
-        "basis": "Heavy devotee rush and advance booking limits indicate extreme crowds, though precise single-day numerical counts are unavailable in recent bulletins.",
+        "basis": "Heavy New Year rush is reported with Sugam Darshan passes booked full until January 5 and aarti passes until January 8, but no exact daily pilgrim count is available.",
         "confidence": "Low"
       },
-      "tip": "Visit Hanumangarhi before Ram Mandir for darshan."
+      "tip": "Sugam darshan and aarti passes are fully booked through early January; plan accordingly."
     }
   ]
 }
