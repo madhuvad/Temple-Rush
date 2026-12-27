@@ -100,6 +100,13 @@ function renderTempleCard(temple) {
     if (dateLabel) {
       lastValue.appendChild(createElement("span", "metric-date", `on ${dateLabel}`));
     }
+    if (temple.count_source_type === "tv_news") {
+      lastValue.appendChild(
+        createElement("span", "count-tag", "TV / News report")
+      );
+    } else if (temple.count_source_type === "official") {
+      lastValue.appendChild(createElement("span", "count-tag", "Official"));
+    }
   } else {
     lastValue.appendChild(createElement("span", "not-published", "Not published"));
   }

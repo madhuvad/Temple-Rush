@@ -26,12 +26,13 @@ const TEMPLES = [
     officialBody: "Tirumala Tirupati Devasthanams (TTD)",
     officialFeeds: ["https://news.tirumala.org/feed/"],
     searchQueries: [
-      "Tirumala TTD darshan wait devotees",
-      "Tirumala pilgrims darshan TTD",
+      { q: "Tirumala TTD darshan wait devotees lakh OR thousand", lang: "en" },
+      { q: "Tirumala pilgrims darshan TTD ANI OR NDTV OR TOI", lang: "en" },
+      { q: "తిరుమల భక్తులు దర్శనం టీటీడీ", lang: "te" },
     ],
     travelHotelQueries: [
-      "Tirupati special trains APSRTC buses rush",
-      "Tirupati hotels occupancy traffic jam",
+      { q: "Tirupati special trains APSRTC buses rush", lang: "en" },
+      { q: "Tirupati hotels occupancy traffic jam pilgrims", lang: "en" },
     ],
   },
   {
@@ -41,12 +42,13 @@ const TEMPLES = [
     officialBody: "Travancore Devaswom Board & Kerala Police Virtual-Q",
     officialFeeds: [],
     searchQueries: [
-      "Sabarimala pilgrims Virtual Q darshan",
-      "Sabarimala temple devotees rush",
+      { q: "Sabarimala pilgrims lakh OR thousand NDTV OR Manorama OR Mathrubhumi", lang: "en" },
+      { q: "Sabarimala Virtual Q darshan spot booking rush", lang: "en" },
+      { q: "ശബരിമല തീർത്ഥാടകർ ദർശനം", lang: "ml" },
     ],
     travelHotelQueries: [
-      "Sabarimala special trains KSRTC buses",
-      "Nilakkal Pamba Sabarimala traffic rush",
+      { q: "Sabarimala special trains KSRTC buses", lang: "en" },
+      { q: "Nilakkal Pamba Sabarimala traffic rush", lang: "en" },
     ],
   },
   {
@@ -56,12 +58,13 @@ const TEMPLES = [
     officialBody: "Shri Mata Vaishno Devi Shrine Board (SMVDSB)",
     officialFeeds: [],
     searchQueries: [
-      "Vaishno Devi yatra pilgrims shrine board",
-      "Mata Vaishno Devi yatra today",
+      { q: "Vaishno Devi yatra pilgrims lakh OR thousand OR suspended ANI OR NDTV", lang: "en" },
+      { q: "Mata Vaishno Devi yatra Katra today", lang: "en" },
+      { q: "वैष्णो देवी यात्रा श्रद्धालु कटरा", lang: "hi" },
     ],
     travelHotelQueries: [
-      "Katra special trains Vaishno Devi rush",
-      "Katra Jammu highway traffic hotels",
+      { q: "Katra special trains Vaishno Devi rush OR evacuate", lang: "en" },
+      { q: "Katra Jammu highway traffic hotels", lang: "en" },
     ],
   },
   {
@@ -71,12 +74,13 @@ const TEMPLES = [
     officialBody: "Shri Kashi Vishwanath Temple Trust (SKVT)",
     officialFeeds: [],
     searchQueries: [
-      "Kashi Vishwanath devotees darshan Varanasi",
-      "Kashi Vishwanath temple rush",
+      { q: "काशी विश्वनाथ श्रद्धालु OR भक्त OR दर्शन लाख OR हजार", lang: "hi" },
+      { q: "काशी विश्वनाथ मंदिर सुगम दर्शन भीड़", lang: "hi" },
+      { q: "Kashi Vishwanath devotees darshan crowd News18 OR ANI OR NDTV", lang: "en" },
     ],
     travelHotelQueries: [
-      "Varanasi special trains flights airport rush",
-      "Varanasi hotels occupancy traffic jam",
+      { q: "Varanasi special trains flights traffic hotels rush", lang: "en" },
+      { q: "वाराणसी होटल भीड़ ट्रैफिक जाम श्रद्धालु", lang: "hi" },
     ],
   },
   {
@@ -86,12 +90,13 @@ const TEMPLES = [
     officialBody: "Shri Saibaba Sansthan Trust, Shirdi (SSST)",
     officialFeeds: [],
     searchQueries: [
-      "Shirdi Sai Baba devotees darshan",
-      "Shirdi Saibaba Sansthan temple rush",
+      { q: "शिर्डी साईबाबा भाविक OR दर्शन गर्दी", lang: "mr" },
+      { q: "शिरडी साईं बाबा भक्त OR दर्शन भीड़ लाख OR हजार", lang: "hi" },
+      { q: "Shirdi Sai Baba devotees darshan rush", lang: "en" },
     ],
     travelHotelQueries: [
-      "Shirdi special trains flights MSRTC buses",
-      "Shirdi hotels occupancy traffic highway",
+      { q: "Shirdi special trains flights MSRTC buses hotels", lang: "en" },
+      { q: "शिर्डी भाविक गर्दी हॉटेल वाहतूक", lang: "mr" },
     ],
   },
   {
@@ -101,12 +106,13 @@ const TEMPLES = [
     officialBody: "Shri Ram Janmabhoomi Teerth Kshetra Trust",
     officialFeeds: [],
     searchQueries: [
-      "Ayodhya Ram Mandir devotees darshan",
-      "Ayodhya Ram Temple pilgrims rush",
+      { q: "अयोध्या राम मंदिर श्रद्धालु OR भक्त दर्शन लाख OR हजार", lang: "hi" },
+      { q: "Ayodhya Ram Mandir devotees darshan crowd News18 OR ANI OR NDTV", lang: "en" },
+      { q: "अयोध्या रामलला दर्शन भीड़ व्यवस्था", lang: "hi" },
     ],
     travelHotelQueries: [
-      "Ayodhya special trains flights UPSRTC buses",
-      "Ayodhya hotels occupancy traffic rush",
+      { q: "Ayodhya special trains flights UPSRTC buses hotels", lang: "en" },
+      { q: "अयोध्या होटल फुल ट्रैफिक श्रद्धालु भीड़", lang: "hi" },
     ],
   },
 ];
@@ -500,15 +506,23 @@ function normalizeTempleResult(temple, raw, todayStr, liveItems = [], history = 
 
   // 4. Deterministic confidence rules (server-enforced):
   // - Any temple with last_count === null MUST be "Low"
-  // - "High" = official daily count dated today (0) or yesterday (1)
-  // - "Medium" = official count/notice within 3 days (2-3 days old)
+  // - "High" = official shrine-board daily count dated today (0) or yesterday (1)
+  // - "Medium" = official count 2-3 days old OR TV/news reported count within 3 days
   // - "Low" = everything else
+  const rawCountType = String(raw?.count_source_type ?? "").trim().toLowerCase();
+  const countSourceType =
+    lastCount !== null
+      ? rawCountType === "tv_news"
+        ? "tv_news"
+        : "official"
+      : null;
+
   let confidence = "Low";
   if (lastCount !== null && lastDate && sourceFresh) {
     const countAge = daysBetweenDateStrings(lastDate, todayStr);
-    if (countAge === 0 || countAge === 1) {
+    if (countSourceType === "official" && (countAge === 0 || countAge === 1)) {
       confidence = "High";
-    } else if (countAge === 2 || countAge === 3) {
+    } else if (countAge !== null && countAge >= 0 && countAge <= 3) {
       confidence = "Medium";
     }
   }
@@ -541,6 +555,7 @@ function normalizeTempleResult(temple, raw, todayStr, liveItems = [], history = 
     state: temple.state,
     last_count: lastCount,
     last_date: lastDate,
+    count_source_type: countSourceType,
     today_status: todayStatus,
     source_url: sourceUrl,
     source_title: sourceTitle,
@@ -628,19 +643,31 @@ function deduplicateItems(lists, limit = 8) {
   return combined;
 }
 
+function buildGoogleNewsRssUrl(entry) {
+  const q = typeof entry === "string" ? entry : entry.q;
+  const lang = typeof entry === "string" ? "en" : entry.lang || "en";
+  const langMap = {
+    en: { hl: "en-IN", ceid: "IN:en" },
+    hi: { hl: "hi", ceid: "IN:hi" },
+    mr: { hl: "mr", ceid: "IN:mr" },
+    te: { hl: "te", ceid: "IN:te" },
+    ml: { hl: "ml", ceid: "IN:ml" },
+  };
+  const cfg = langMap[lang] || langMap.en;
+  return `https://news.google.com/rss/search?q=${encodeURIComponent(
+    `${q} when:3d`
+  )}&hl=${cfg.hl}&gl=IN&ceid=${cfg.ceid}`;
+}
+
 async function fetchLiveGroundingContext(temple, todayStr) {
   const templeUrls = [...(temple.officialFeeds || [])];
   for (const query of temple.searchQueries || []) {
-    templeUrls.push(
-      `https://news.google.com/rss/search?q=${encodeURIComponent(`${query} when:3d`)}&hl=en-IN&gl=IN&ceid=IN:en`
-    );
+    templeUrls.push(buildGoogleNewsRssUrl(query));
   }
 
   const proxyUrls = [];
   for (const query of temple.travelHotelQueries || []) {
-    proxyUrls.push(
-      `https://news.google.com/rss/search?q=${encodeURIComponent(`${query} when:3d`)}&hl=en-IN&gl=IN&ceid=IN:en`
-    );
+    proxyUrls.push(buildGoogleNewsRssUrl(query));
   }
 
   const [templeResults, proxyResults] = await Promise.all([
@@ -649,7 +676,7 @@ async function fetchLiveGroundingContext(temple, todayStr) {
   ]);
 
   return {
-    templeUpdates: deduplicateItems(templeResults, 8),
+    templeUpdates: deduplicateItems(templeResults, 10),
     travelHotelSignals: deduplicateItems(proxyResults, 6),
   };
 }
@@ -685,16 +712,21 @@ STRICT ACCURACY RULES:
 1. Return ONLY a single raw JSON object (no markdown fences, no commentary before or after).
 2. FRESHNESS & YEAR CHECK: ONLY use sources published in the last 3 days (${dates.minValidDate} through ${dates.today.dateStr}). STRICTLY IGNORE any article from a previous year (before ${currentYear}), even if it matches the temple name and month.
 3. SOURCE FIELDS: Always return "source_date" ("YYYY-MM-DD" of the source's publication date), "source_title" (exact headline of that source), and "source_url". If NO relevant source published within ${dates.minValidDate}..${dates.today.dateStr} exists, set "source_date": null, "source_title": null, "source_url": null, "last_count": null, "last_date": null, and "today_status": "Not published".
-4. OFFICIAL COUNT: "last_count" MUST be an official reported pilgrim/darshan number dated ${dates.minValidDate} through ${dates.today.dateStr} from that dated source. If no official count from the last 3 days is in that source, set "last_count": null and "last_date": null. NEVER invent or reuse older counts.
-5. STRICT SOURCE ATTRIBUTION FOR "today_status" AND "tip":
+4. PILGRIM COUNT ("last_count", "last_date", "count_source_type"):
+   - Prefer an official shrine-board daily darshan count dated ${dates.minValidDate} through ${dates.today.dateStr} ("count_source_type": "official").
+   - If no shrine-board bulletin is available, you MAY use a specific daily pilgrim figure reported in the last 3 days by a major TV channel or national/regional newspaper (e.g., NDTV, News18, ANI, ETV Bharat, Jagran, Amar Ujala, Dainik Bhaskar, Onmanorama, Times of India — e.g., "3 lakh devotees" -> 300000, "1.5 lakh pilgrims" -> 150000) and set "count_source_type": "tv_news".
+   - Do NOT use multi-day cumulative totals (like "5.05 lakh in 6 days") as a single-day count.
+   - If NO single-day figure from ${dates.minValidDate}..${dates.today.dateStr} appears in the sources, set "last_count": null, "last_date": null, "count_source_type": null. NEVER invent numbers.
+5. STRICT SOURCE ATTRIBUTION FOR "today_status" AND "tip" (write in clear English even if the source is in Hindi/Marathi/Telugu/Malayalam):
    - Every single claim in "today_status" and "tip" MUST come directly from that dated source ("source_title" / "source_date").
    - NEVER attribute advice or statements to a temple board (e.g., "TTD advises...", "Shrine Board recommends...", "Trust urges...") UNLESS that exact dated source explicitly says the board stated it.
-   - "tip" must be plain language, MAXIMUM 20 WORDS. If no dated source within 3 days exists, use a neutral tip without naming any temple board.
+   - "tip" must be plain English, MAXIMUM 20 WORDS. If no dated source within 3 days exists, use a neutral tip without naming any temple board.
 6. CONFIDENCE RULES (strictly enforced):
-   - "High" = official daily count ("last_count") dated today (${dates.today.dateStr}) or yesterday.
-   - "Medium" = official notice/count within the last 3 days (when "last_count" is present).
+   - "High" = official shrine-board daily count ("count_source_type": "official") dated today (${dates.today.dateStr}) or yesterday.
+   - "Medium" = official count 2-3 days old OR major TV/news reported daily count within the last 3 days ("count_source_type": "tv_news").
    - "Low" = everything else. ANY temple with "last_count": null MUST have "confidence": "Low".
-7. TRAVEL & HOTEL SIGNAL:
+7. TOMORROW PREDICTION & TRAVEL/HOTEL SIGNAL:
+   - Predict integer "low" and "high" ONLY when anchored to "last_count" (official or TV/news daily figure from last 3 days) or stored history. Otherwise set "low": null, "high": null.
    - Return "travel_hotel_signal" ONLY if you have a separate, specific travel/transit/hotel article published between ${dates.minValidDate} and ${dates.today.dateStr} with its own "text", "source_title", "source_url", and "source_date".
    - If there is NO dated travel/hotel source within 3 days, you MUST set "travel_hotel_signal": null (do NOT write filler like "No major surge reported").
 
@@ -702,7 +734,8 @@ Required JSON format:
 {
   "last_count": 83002,
   "last_date": "YYYY-MM-DD",
-  "today_status": "Factual status drawn strictly from the dated source, or 'Not published'.",
+  "count_source_type": "official",
+  "today_status": "Factual English status drawn strictly from the dated source, or 'Not published'.",
   "source_url": "https://...",
   "source_title": "Exact headline of the dated source",
   "source_date": "YYYY-MM-DD",
